@@ -211,6 +211,15 @@ func (s *Server) handleAnalyze(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Parse temporal parameters from query parameters
+	temporal, err := ParseTemporalFilter(r.URL.Query())
+	if err != nil {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusBadRequest)
+		json.NewEncoder(w).Encode(map[string]string{"detail": fmt.Sprintf("Invalid temporal filter: %v", err)})
+		return
+	}
+
 	// Analyze
 	ctx, cancel := context.WithTimeout(r.Context(), s.cfg.HTTPTimeout)
 	defer cancel()
@@ -244,6 +253,9 @@ func (s *Server) handleAnalyze(w http.ResponseWriter, r *http.Request) {
 
 	// Apply filters if any
 	res = filter.Apply(res)
+
+	// Apply temporal filter if any
+	res = temporal.Apply(res)
 
 	// Apply pagination if page or page_size parameters are present
 	var responseBody interface{} = res
