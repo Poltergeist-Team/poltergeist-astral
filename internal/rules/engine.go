@@ -94,7 +94,8 @@ func (r *PaymentBurst) Evaluate(events []normalize.Event) []Match {
 			// Collect all events in this window
 			var windowEvents []normalize.Event
 			for _, evt := range srcEvents {
-				if evt.Time.After(maxStart.Add(-1*time.Second)) && evt.Time.Before(maxEnd.Add(time.Second)) {
+				// Window is [maxStart, maxEnd) - inclusive start, exclusive end
+				if !evt.Time.Before(maxStart) && evt.Time.Before(maxEnd) {
 					windowEvents = append(windowEvents, evt)
 				}
 			}
@@ -154,7 +155,8 @@ func (r *Dusting) Evaluate(events []normalize.Event) []Match {
 			var windowEvents []normalize.Event
 
 			for _, e := range srcEvents {
-				if e.Time.After(windowStart.Add(-1*time.Second)) && e.Time.Before(windowEnd.Add(time.Second)) {
+				// Window is [windowStart, windowEnd) - inclusive start, exclusive end
+				if !e.Time.Before(windowStart) && e.Time.Before(windowEnd) {
 					recipients[e.Dst] = true
 					windowEvents = append(windowEvents, e)
 				}
@@ -210,7 +212,8 @@ func (r *AccountFanout) Evaluate(events []normalize.Event) []Match {
 			var windowEvents []normalize.Event
 
 			for _, e := range funderEvents {
-				if e.Time.After(windowStart.Add(-1*time.Second)) && e.Time.Before(windowEnd.Add(time.Second)) {
+				// Window is [windowStart, windowEnd) - inclusive start, exclusive end
+				if !e.Time.Before(windowStart) && e.Time.Before(windowEnd) {
 					count++
 					windowEvents = append(windowEvents, e)
 				}
