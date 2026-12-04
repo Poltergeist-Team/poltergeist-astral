@@ -39,6 +39,8 @@ func main() {
 		cmdServe(logger)
 	case "analyze":
 		cmdAnalyze(logger)
+	case "batch":
+		cmdBatch(logger)
 	default:
 		fmt.Fprintf(os.Stderr, "unknown command: %s\n", os.Args[1])
 		printUsage()
@@ -216,6 +218,7 @@ Commands:
   version                                    Print version
   serve [--addr]                             Start the HTTP server
   analyze <account> [--network] [--max-ops] [--format]  Analyze a Stellar account
+  batch [--input FILE] [--output FILE] [--network] [--max-ops] [--allow-mainnet]  Batch analyze accounts
 `)
 }
 
