@@ -18,6 +18,7 @@ import (
 	"github.com/poltergeist-astral/poltergeist-astral/internal/config"
 	"github.com/poltergeist-astral/poltergeist-astral/internal/demo"
 	"github.com/poltergeist-astral/poltergeist-astral/internal/horizon"
+	"github.com/poltergeist-astral/poltergeist-astral/internal/metrics"
 	"github.com/poltergeist-astral/poltergeist-astral/internal/result"
 	"github.com/poltergeist-astral/poltergeist-astral/internal/rules"
 	"github.com/poltergeist-astral/poltergeist-astral/internal/stellar"
@@ -31,6 +32,7 @@ type Server struct {
 	srv       *http.Server
 	analyzer  *analyzer.Analyzer
 	demoResult *result.AnalysisResult
+	metrics   *metrics.Metrics
 
 	// Rate limiting
 	rateLimitMu    sync.RWMutex
@@ -60,11 +62,13 @@ func New(cfg *config.Config, logger *slog.Logger) *Server {
 		mux:            http.NewServeMux(),
 		analyzer:       analysisEngine,
 		demoResult:     demoResult,
+		metrics:        metrics.New(),
 		rateLimitState: make(map[string]*rateLimitBucket),
 	}
 
 	// Register handlers
 	s.mux.HandleFunc("GET /healthz", s.handleHealthz)
+	s.mux.HandleFunc("GET /metrics", s.handleMetrics)
 	s.mux.HandleFunc("POST /analyze", s.handleAnalyze)
 	s.mux.HandleFunc("GET /demo/stellar_demo", s.handleDemoResult)
 
@@ -130,6 +134,12 @@ func (s *Server) handleHealthz(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+}
+
+func (s *Server) handleMetrics(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/plain; version=0.0.4")
+	w.WriteHeader(http.StatusOK)
+	w.Write([]byte(s.metrics.GetPrometheusMetrics()))
 }
 
 func (s *Server) handleAnalyze(w http.ResponseWriter, r *http.Request) {
