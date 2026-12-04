@@ -71,6 +71,8 @@ func New(cfg *config.Config, logger *slog.Logger) *Server {
 	s.mux.HandleFunc("GET /metrics", s.handleMetrics)
 	s.mux.HandleFunc("POST /analyze", s.handleAnalyze)
 	s.mux.HandleFunc("GET /demo/stellar_demo", s.handleDemoResult)
+	s.mux.HandleFunc("GET /rules/config", s.handleRulesConfig)
+	s.mux.HandleFunc("PUT /rules/config", s.handleRulesConfig)
 
 	// Wrap with middleware
 	var handler http.Handler = s.mux
@@ -191,6 +193,24 @@ func (s *Server) handleAnalyze(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Parse search filters from query parameters
+	filter, err := ParseSearchFilter(r.URL.Query())
+	if err != nil {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusBadRequest)
+		json.NewEncoder(w).Encode(map[string]string{"detail": fmt.Sprintf("Invalid filter: %v", err)})
+		return
+	}
+
+	// Parse pagination parameters from query parameters
+	pagination, err := ParsePaginationParams(r.URL.Query())
+	if err != nil {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusBadRequest)
+		json.NewEncoder(w).Encode(map[string]string{"detail": fmt.Sprintf("Invalid pagination: %v", err)})
+		return
+	}
+
 	// Analyze
 	ctx, cancel := context.WithTimeout(r.Context(), s.cfg.HTTPTimeout)
 	defer cancel()
@@ -222,9 +242,18 @@ func (s *Server) handleAnalyze(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Apply filters if any
+	res = filter.Apply(res)
+
+	// Apply pagination if page or page_size parameters are present
+	var responseBody interface{} = res
+	if r.URL.Query().Get("page") != "" || r.URL.Query().Get("page_size") != "" {
+		responseBody = PaginateResult(res, pagination)
+	}
+
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(res)
+	json.NewEncoder(w).Encode(responseBody)
 }
 
 func (s *Server) handleDemoResult(w http.ResponseWriter, r *http.Request) {
