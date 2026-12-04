@@ -228,6 +228,14 @@ func (s *Server) checkRateLimit(ip string) bool {
 	defer s.rateLimitMu.Unlock()
 
 	now := time.Now()
+
+	// Clean up old entries (memory leak prevention)
+	for ip, bucket := range s.rateLimitState {
+		if now.After(bucket.resetAt) {
+			delete(s.rateLimitState, ip)
+		}
+	}
+
 	bucket, exists := s.rateLimitState[ip]
 
 	if !exists || now.After(bucket.resetAt) {
