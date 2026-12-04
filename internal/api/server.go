@@ -74,6 +74,7 @@ func New(cfg *config.Config, logger *slog.Logger) *Server {
 	s.mux.HandleFunc("GET /rules/config", s.handleRulesConfig)
 	s.mux.HandleFunc("PUT /rules/config", s.handleRulesConfig)
 	s.mux.HandleFunc("GET /stats/{account}", s.handleStats)
+	s.mux.HandleFunc("POST /compare", s.handleCompare)
 
 	// Wrap with middleware
 	var handler http.Handler = s.mux
