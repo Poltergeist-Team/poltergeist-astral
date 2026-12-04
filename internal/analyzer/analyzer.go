@@ -85,3 +85,20 @@ func (a *Analyzer) Analyze(ctx context.Context, network, account string, maxOps 
 
 	return res, nil
 }
+
+// GetRulesConfig returns the current rule configuration.
+func (a *Analyzer) GetRulesConfig() rules.Config {
+	a.cacheMu.RLock()
+	defer a.cacheMu.RUnlock()
+	return a.rulesConfig
+}
+
+// SetRulesConfig sets the rule configuration and clears the cache.
+func (a *Analyzer) SetRulesConfig(cfg rules.Config) error {
+	a.cacheMu.Lock()
+	defer a.cacheMu.Unlock()
+	a.rulesConfig = cfg
+	// Clear cache because rule config changed
+	a.cache = make(map[string]*cacheEntry)
+	return nil
+}
