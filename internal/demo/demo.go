@@ -22,11 +22,15 @@ func GenerateDemoResult() *result.AnalysisResult {
 		recipients[i] = generateAccount(byte(0x10 + i))
 	}
 	roundTripPeer := generateAccount(0x50)
+	newAccounts := make([]string, 15)
+	for i := 0; i < 15; i++ {
+		newAccounts[i] = generateAccount(byte(0x60 + byte(i)))
+	}
 
-	// Build synthetic operations: dusting + payment_burst + round_trip
+	// Build synthetic operations: all 5 rules demonstrated
 	var ops []horizon.Operation
 
-	// Dusting: 20+ dust payments from subject to distinct recipients (1 hour window)
+	// 1. Dusting: 20+ dust payments from subject to distinct recipients (1 hour window)
 	for i := 0; i < 20; i++ {
 		ops = append(ops, horizon.Operation{
 			ID:                   fmt.Sprintf("dust_%d", i),
@@ -42,7 +46,7 @@ func GenerateDemoResult() *result.AnalysisResult {
 		})
 	}
 
-	// Payment burst: 30+ payments from subject in a 5-minute window
+	// 2. Payment burst: 30+ payments from subject in a 5-minute window
 	for i := 0; i < 35; i++ {
 		ops = append(ops, horizon.Operation{
 			ID:                   fmt.Sprintf("burst_%d", i),
@@ -58,7 +62,7 @@ func GenerateDemoResult() *result.AnalysisResult {
 		})
 	}
 
-	// Round trip: 5+ payments each direction between subject and peer
+	// 3. Round trip: 5+ payments each direction between subject and peer
 	for i := 0; i < 6; i++ {
 		// subject -> peer
 		ops = append(ops, horizon.Operation{
@@ -88,6 +92,52 @@ func GenerateDemoResult() *result.AnalysisResult {
 			Amount:               "100",
 		})
 	}
+
+	// 4. Account fanout: 15+ account creation operations in 1 hour window
+	for i := 0; i < 15; i++ {
+		ops = append(ops, horizon.Operation{
+			ID:                   fmt.Sprintf("create_account_%d", i),
+			Type:                 "create_account",
+			CreatedAt:            now.Add(3*time.Hour).Add(time.Duration(i*3) * time.Minute),
+			TransactionHash:      fmt.Sprintf("createhash_%d", i),
+			TransactionSuccessful: true,
+			SourceAccount:        subject,
+			From:                 subject,
+			To:                   newAccounts[i],
+			AssetType:            "native",
+			Amount:               "10", // Funding amount
+		})
+	}
+
+	// 5. Large transfer: 1 large payment significantly above typical amount
+	// First, add some normal baseline payments
+	for i := 0; i < 12; i++ {
+		ops = append(ops, horizon.Operation{
+			ID:                   fmt.Sprintf("baseline_%d", i),
+			Type:                 "payment",
+			CreatedAt:            now.Add(4*time.Hour).Add(time.Duration(i) * time.Minute),
+			TransactionHash:      fmt.Sprintf("baselinehash_%d", i),
+			TransactionSuccessful: true,
+			SourceAccount:        subject,
+			From:                 subject,
+			To:                   recipients[i],
+			AssetType:            "native",
+			Amount:               "5", // Small baseline amount
+		})
+	}
+	// Then add a large outlier payment (>10x median)
+	ops = append(ops, horizon.Operation{
+		ID:                   "large_transfer_1",
+		Type:                 "payment",
+		CreatedAt:            now.Add(5*time.Hour).Add(30 * time.Minute),
+		TransactionHash:      "largehash_1",
+		TransactionSuccessful: true,
+		SourceAccount:        subject,
+		From:                 subject,
+		To:                   recipients[20],
+		AssetType:            "native",
+		Amount:               "5000", // Large amount: >10x median of 5, >1000 minimum
+	})
 
 	// Normalize
 	events := normalize.Normalize(ops)
