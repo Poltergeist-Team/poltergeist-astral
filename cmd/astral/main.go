@@ -15,6 +15,7 @@ import (
 	"github.com/poltergeist-astral/poltergeist-astral/internal/config"
 	"github.com/poltergeist-astral/poltergeist-astral/internal/horizon"
 	"github.com/poltergeist-astral/poltergeist-astral/internal/rules"
+	"github.com/poltergeist-astral/poltergeist-astral/internal/stellar"
 )
 
 var (
@@ -82,11 +83,34 @@ func cmdAnalyze(logger *slog.Logger) {
 
 	account := fs.Arg(0)
 
+	// Validate account address
+	if err := validateAccountInput(account); err != nil {
+		fmt.Fprintf(os.Stderr, "invalid account: %v\n", err)
+		os.Exit(2)
+	}
+
+	// Validate network
+	if *network != "testnet" && *network != "mainnet" {
+		fmt.Fprintf(os.Stderr, "network must be 'testnet' or 'mainnet', got: %s\n", *network)
+		os.Exit(2)
+	}
+
+	// Validate maxOps
+	if *maxOps < 1 {
+		fmt.Fprintf(os.Stderr, "--max-ops must be >= 1, got: %d\n", *maxOps)
+		os.Exit(2)
+	}
+
 	// Load config
 	cfg, err := config.Load()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "config error: %v\n", err)
 		os.Exit(1)
+	}
+
+	// Clamp maxOps to configured maximum
+	if *maxOps > cfg.MaxOps {
+		*maxOps = cfg.MaxOps
 	}
 
 	// Check mainnet
@@ -137,4 +161,20 @@ Commands:
   serve [--addr]                             Start the HTTP server
   analyze <account> [--network] [--max-ops] [--format]  Analyze a Stellar account
 `)
+}
+
+// validateAccountInput checks if the account input is valid or provides helpful error message.
+func validateAccountInput(account string) error {
+	// Check for empty input
+	if account == "" {
+		return fmt.Errorf("account address is required")
+	}
+
+	// Check for secret key
+	if len(account) > 0 && account[0] == 'S' {
+		return fmt.Errorf("that looks like a secret key. Never share it. Enter a public account address that starts with G")
+	}
+
+	// Validate using stellar package
+	return stellar.ValidateAccount(account)
 }
