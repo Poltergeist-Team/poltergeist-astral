@@ -1,5 +1,7 @@
 package result
 
+import "github.com/poltergeist-astral/poltergeist-astral/internal/rules"
+
 // RiskScore calculates a 0-100 risk score based on findings
 type RiskScorer struct {
 	// Weights for each severity level
@@ -27,7 +29,7 @@ func (rs *RiskScorer) SetRuleWeight(ruleName string, weight int) {
 }
 
 // CalculateScore calculates the risk score (0-100) for a list of findings
-func (rs *RiskScorer) CalculateScore(findings []Match) int {
+func (rs *RiskScorer) CalculateScore(findings []rules.Match) int {
 	if len(findings) == 0 {
 		return 0
 	}
@@ -82,14 +84,14 @@ func GetAssessmentNarrative(score int, findingsCount int) string {
 }
 
 // getWeight returns the point weight for a finding
-func (rs *RiskScorer) getWeight(finding Match) int {
+func (rs *RiskScorer) getWeight(finding rules.Match) int {
 	// Check for custom rule weight first
 	if weight, exists := rs.RuleWeights[finding.Rule]; exists {
 		return weight
 	}
 
 	// Fall back to severity-based weight
-	switch finding.Severity {
+	switch string(finding.Severity) {
 	case "high":
 		return rs.HighWeight
 	case "medium":
@@ -102,7 +104,7 @@ func (rs *RiskScorer) getWeight(finding Match) int {
 }
 
 // BreakdownByRule returns score contribution by rule
-func BreakdownByRule(findings []Match) map[string]int {
+func BreakdownByRule(findings []rules.Match) map[string]int {
 	breakdown := make(map[string]int)
 	scorer := NewRiskScorer()
 
@@ -114,12 +116,12 @@ func BreakdownByRule(findings []Match) map[string]int {
 }
 
 // BreakdownBySeverity returns score contribution by severity
-func BreakdownBySeverity(findings []Match) map[string]int {
+func BreakdownBySeverity(findings []rules.Match) map[string]int {
 	breakdown := make(map[string]int)
 	scorer := NewRiskScorer()
 
 	for _, finding := range findings {
-		breakdown[finding.Severity] += scorer.getWeight(finding)
+		breakdown[string(finding.Severity)] += scorer.getWeight(finding)
 	}
 
 	return breakdown

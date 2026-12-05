@@ -1,9 +1,5 @@
 package result
 
-import (
-	"time"
-)
-
 // AnalysisResult is the top-level result structure
 type AnalysisResult struct {
 	Scenario      string        `json:"scenario"`

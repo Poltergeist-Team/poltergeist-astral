@@ -3,6 +3,8 @@ package result
 import (
 	"testing"
 	"time"
+
+	"github.com/poltergeist-astral/poltergeist-astral/internal/rules"
 )
 
 // TestCalculateScoreEmpty tests scoring with no findings
@@ -220,9 +222,9 @@ func contains(s, substr string) bool {
 }
 
 // Helper to create test findings
-func createTestFinding(rule, severity string) Match {
+func createTestFinding(rule, severity string) rules.Match {
 	now := time.Now().UTC()
-	return Match{
+	return rules.Match{
 		Rule:      rule,
 		Severity:  severity,
 		Accounts:  []string{"GABC1234567890"},

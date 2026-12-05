@@ -2,7 +2,6 @@ package result
 
 import (
 	"fmt"
-	"math"
 	"sort"
 	"strings"
 	"time"
@@ -328,7 +327,7 @@ func (b *Builder) buildGraph(findings []Finding) Graph {
 		// Check if edge is flagged
 		edgeFlagged := false
 		for _, finding := range findings {
-			for _, evt := range finding.Events {
+			for _, evt := range finding.Evidence {
 				if evt.Src == src && evt.Dst == dst {
 					edgeFlagged = true
 					break

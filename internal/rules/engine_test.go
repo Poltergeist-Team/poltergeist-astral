@@ -183,9 +183,7 @@ func TestLargeTransfer(t *testing.T) {
 	}{
 		{
 			name: "normal transfers",
-			events: append(
-				genPaymentsWithAmount("GA", "GB", "100", 15, now),
-			),
+			events: genPaymentsWithAmount("GA", "GB", "100", 15, now),
 			wantMatches: 0,
 		},
 		{

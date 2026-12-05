@@ -11,7 +11,7 @@ func generateValidAccount(seed byte) string {
 	payload := make([]byte, 35)
 	payload[0] = seed // Version byte for public key
 	for i := 1; i < 35; i++ {
-		payload[i] = byte((seed + byte(i)) % 256)
+		payload[i] = byte((int(seed) + i) % 256)
 	}
 
 	// Calculate checksum

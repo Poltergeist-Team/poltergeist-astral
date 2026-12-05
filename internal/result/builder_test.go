@@ -207,6 +207,3 @@ func TestNarrationGeneration(t *testing.T) {
 		})
 	}
 }
-
-// Add import for strings
-import "strings"

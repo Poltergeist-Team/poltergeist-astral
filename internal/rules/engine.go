@@ -147,7 +147,7 @@ func (r *Dusting) Evaluate(events []normalize.Event) []Match {
 		}
 
 		// Find 1-hour windows with >= 20 distinct recipients
-		for i, evt := range srcEvents {
+		for _, evt := range srcEvents {
 			windowStart := evt.Time
 			windowEnd := windowStart.Add(r.config.DustingWindow)
 
@@ -204,7 +204,7 @@ func (r *AccountFanout) Evaluate(events []normalize.Event) []Match {
 	}
 
 	for funder, funderEvents := range byFunder {
-		for i, evt := range funderEvents {
+		for _, evt := range funderEvents {
 			windowStart := evt.Time
 			windowEnd := windowStart.Add(r.config.AccountFanoutWindow)
 

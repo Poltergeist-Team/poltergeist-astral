@@ -159,7 +159,7 @@ func generateAccount(seed byte) string {
 	payload := make([]byte, 35)
 	payload[0] = seed
 	for i := 1; i < 35; i++ {
-		payload[i] = byte((seed + byte(i)) % 256)
+		payload[i] = byte((int(seed) + i) % 256)
 	}
 
 	// Calculate checksum using CRC16-XModem
@@ -176,9 +176,9 @@ func generateAccount(seed byte) string {
 
 // crc16XModem calculates CRC16-XModem checksum
 func crc16XModem(data []byte) []byte {
-	crc := uint16(0)
+	crc := uint32(0)
 	for _, b := range data {
-		crc ^= uint16(b) << 8
+		crc ^= uint32(b) << 8
 		for i := 0; i < 8; i++ {
 			crc <<= 1
 			if (crc & 0x10000) != 0 {

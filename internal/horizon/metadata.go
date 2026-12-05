@@ -44,7 +44,7 @@ func (c *Client) FetchAccountMetadata(ctx context.Context, network, accountID st
 		return nil, fmt.Errorf("failed to create request: %w", err)
 	}
 
-	req.Header.Set("User-Agent", fmt.Sprintf("ASTRAL/%s", c.version))
+	req.Header.Set("User-Agent", c.userAgent)
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {

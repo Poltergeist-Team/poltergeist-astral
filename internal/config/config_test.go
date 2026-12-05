@@ -2,6 +2,7 @@ package config
 
 import (
 	"os"
+	"strings"
 	"testing"
 	"time"
 )
@@ -51,7 +52,10 @@ func TestLoad(t *testing.T) {
 	os.Clearenv()
 	for _, env := range origEnv {
 		if i := len(env); i > 0 {
-			os.Putenv(env)
+			parts := strings.SplitN(env, "=", 2)
+			if len(parts) == 2 {
+				os.Setenv(parts[0], parts[1])
+			}
 		}
 	}
 }
