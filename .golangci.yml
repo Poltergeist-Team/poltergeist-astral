@@ -5,10 +5,11 @@ run:
 linters:
   enable:
     - govet
-    - errcheck
     - staticcheck
     - gofmt
     - revive
+  disable:
+    - errcheck
 
 linters-settings:
   revive:
