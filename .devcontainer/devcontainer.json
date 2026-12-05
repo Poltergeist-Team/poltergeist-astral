@@ -1,0 +1,15 @@
+{
+  "name": "POLTERGEIST-ASTRAL",
+  "image": "mcr.microsoft.com/devcontainers/go:1.23",
+  "features": {},
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "golang.go"
+      ]
+    }
+  },
+  "forwardPorts": [8080],
+  "postCreateCommand": "go mod download && go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest",
+  "remoteUser": "vscode"
+}

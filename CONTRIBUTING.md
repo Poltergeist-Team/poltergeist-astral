@@ -9,6 +9,15 @@ Thank you for your interest in contributing! This document outlines our process 
 3. `go mod download` to fetch dependencies
 4. `make test` to verify your setup
 
+### Dev Containers / Codespaces
+
+Prefer using **VS Code Dev Containers** or **GitHub Codespaces** for a consistent development environment:
+
+- **VS Code Dev Containers**: Open the workspace in VS Code, install the Dev Containers extension, and select "Reopen in Container"
+- **GitHub Codespaces**: Click "Code" → "Codespaces" → "Create codespace on main" to launch a fully-configured environment in the browser
+
+The dev container is configured in [.devcontainer/devcontainer.json](.devcontainer/devcontainer.json) with Go 1.23, the golang.go extension, and golangci-lint pre-installed.
+
 ## Making Changes
 
 ### Branch and Commit Style
@@ -32,8 +41,8 @@ Thank you for your interest in contributing! This document outlines our process 
 ### Running Tests Locally
 
 ```bash
+make verify        # Run all verification checks (vet, test, build)
 make test          # Run all tests with coverage
-make test-verbose  # Run with verbose output
 ```
 
 Coverage report is generated at `coverage.html`.
