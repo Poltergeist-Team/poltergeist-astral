@@ -3,8 +3,6 @@ package analyzer
 import (
 	"context"
 	"encoding/json"
-	"io"
-	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -14,11 +12,6 @@ import (
 	"github.com/poltergeist-astral/poltergeist-astral/internal/horizon"
 	"github.com/poltergeist-astral/poltergeist-astral/internal/rules"
 )
-
-// newTestLogger creates a logger for tests
-func newTestLogger() *slog.Logger {
-	return slog.New(slog.NewTextHandler(io.Discard, nil))
-}
 
 // generateValidTestAccount generates a valid test account using only base32 characters
 func generateValidTestAccount(seed byte) string {
