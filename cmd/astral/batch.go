@@ -1,3 +1,4 @@
+// Package main provides the Poltergeist Astral CLI application.
 package main
 
 import (

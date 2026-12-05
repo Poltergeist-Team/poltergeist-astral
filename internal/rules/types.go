@@ -9,6 +9,7 @@ import (
 // Severity level
 type Severity string
 
+// Severity levels for detected patterns
 const (
 	SeverityLow    Severity = "low"
 	SeverityMedium Severity = "medium"

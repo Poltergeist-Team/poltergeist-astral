@@ -108,9 +108,9 @@ func TestFetchOperations404(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected error for 404")
 	}
-	herr, ok := err.(*HorizonError)
+	herr, ok := err.(*Error)
 	if !ok || herr.Type != ErrTypeNotFound {
-		t.Errorf("error type: got %T, want *HorizonError with ErrTypeNotFound", err)
+		t.Errorf("error type: got %T, want *Error with ErrTypeNotFound", err)
 	}
 }
 
@@ -128,9 +128,9 @@ func TestFetchOperations429(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected error for 429")
 	}
-	herr, ok := err.(*HorizonError)
+	herr, ok := err.(*Error)
 	if !ok || herr.Type != ErrTypeRateLimited {
-		t.Errorf("error type: got %T, want *HorizonError with ErrTypeRateLimited", err)
+		t.Errorf("error type: got %T, want *Error with ErrTypeRateLimited", err)
 	}
 	if herr.RetryAfter != "60" {
 		t.Errorf("RetryAfter: got %q, want %q", herr.RetryAfter, "60")
@@ -208,9 +208,9 @@ func TestFetchOperationsMalformedJSON(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected error for malformed JSON")
 	}
-	herr, ok := err.(*HorizonError)
+	herr, ok := err.(*Error)
 	if !ok || herr.Type != ErrTypeUpstream {
-		t.Errorf("error type: got %T, want *HorizonError with ErrTypeUpstream", err)
+		t.Errorf("error type: got %T, want *Error with ErrTypeUpstream", err)
 	}
 }
 
