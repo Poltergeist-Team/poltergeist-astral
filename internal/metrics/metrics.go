@@ -1,3 +1,4 @@
+// Package metrics provides application-level metrics collection for analysis operations.
 package metrics
 
 import (

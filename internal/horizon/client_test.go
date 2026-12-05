@@ -98,7 +98,7 @@ func TestFetchOperationsPagination(t *testing.T) {
 func TestFetchOperations404(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNotFound)
-		w.Write([]byte(`{"detail":"not found"}`))
+		_, _ = w.Write([]byte(`{"detail":"not found"}`))
 	}))
 	defer server.Close()
 
@@ -118,7 +118,7 @@ func TestFetchOperations429(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Retry-After", "60")
 		w.WriteHeader(http.StatusTooManyRequests)
-		w.Write([]byte(`{"detail":"rate limited"}`))
+		_, _ = w.Write([]byte(`{"detail":"rate limited"}`))
 	}))
 	defer server.Close()
 

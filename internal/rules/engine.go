@@ -253,12 +253,15 @@ type RoundTrip struct {
 	config Config
 }
 
+// NewRoundTrip creates a new round trip detection rule.
 func NewRoundTrip(cfg Config) *RoundTrip {
 	return &RoundTrip{config: cfg}
 }
 
+// ID returns the unique identifier for the round trip rule.
 func (r *RoundTrip) ID() string { return "round_trip" }
 
+// Evaluate evaluates the round trip rule for the given events.
 func (r *RoundTrip) Evaluate(events []normalize.Event) []Match {
 	var matches []Match
 
@@ -339,12 +342,15 @@ type LargeTransfer struct {
 	config Config
 }
 
+// NewLargeTransfer creates a new large transfer detection rule.
 func NewLargeTransfer(cfg Config) *LargeTransfer {
 	return &LargeTransfer{config: cfg}
 }
 
+// ID returns the unique identifier for the large transfer rule.
 func (r *LargeTransfer) ID() string { return "large_transfer" }
 
+// Evaluate evaluates the large transfer rule for the given events.
 func (r *LargeTransfer) Evaluate(events []normalize.Event) []Match {
 	var matches []Match
 

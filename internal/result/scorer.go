@@ -2,7 +2,7 @@ package result
 
 import "github.com/poltergeist-astral/poltergeist-astral/internal/rules"
 
-// RiskScore calculates a 0-100 risk score based on findings
+// RiskScorer calculates a 0-100 risk score based on findings.
 type RiskScorer struct {
 	// Weights for each severity level
 	HighWeight   int // High severity finding weight

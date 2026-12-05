@@ -202,7 +202,7 @@ func (dc *DiskCache) GetSize() (int64, error) {
 	return totalSize, nil
 }
 
-// GetCacheStats returns cache statistics
+// CacheStats holds cache statistics for disk operations.
 type CacheStats struct {
 	TotalEntries int64     `json:"total_entries"`
 	TotalSize    int64     `json:"total_size_bytes"`
