@@ -1,8 +1,4 @@
-# POLTERGEIST-ASTRAL
-
-<p align="center">
-  <img src="public/images/poltergeist-logo.png" alt="Poltergeist Logo" width="200"/>
-</p>
+# poltergeist-astral
 
 **A read-only Stellar activity engine.** Give it a Stellar account, and it fetches the account's recent operations from Horizon, flags suspicious-looking patterns with transparent rules, and returns a structured JSON investigation: findings, an account graph, a timeline and a plain-language story for each finding.
 
@@ -10,6 +6,8 @@
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 
 > **Read-only by design.** This project never holds, accepts or logs secret keys, and it never submits transactions. It only reads public ledger data.
+
+![POLTERGEIST](./public/images/poltergeist-logo.png)
 
 ---
 
@@ -151,6 +149,16 @@ curl http://localhost:8080/demo/stellar_demo | jq '.summary'
 ```
 
 Don't want to install Go? Open the repository in a Dev Container or GitHub Codespaces (see [Development](#development)).
+
+## API Documentation
+
+The HTTP API is fully documented in [OpenAPI 3.0 format](docs/openapi.yaml). You can:
+
+- View it in [Swagger Editor](https://editor.swagger.io/) (paste the YAML)
+- Generate client SDKs with [OpenAPI Generator](https://openapi-generator.tech/)
+- Validate it locally: `npx @redocly/cli lint docs/openapi.yaml`
+
+Quick API reference is also available in [docs/API.md](docs/API.md).
 
 ## Configuration
 

@@ -1,0 +1,707 @@
+openapi: 3.0.3
+info:
+  title: POLTERGEIST-ASTRAL API
+  description: |
+    A read-only Stellar activity analysis engine. Fetches account operations from Horizon,
+    detects suspicious patterns using transparent rules, and returns structured JSON with
+    findings, graphs, timeline, and narratives.
+    
+    **Safety**: Read-only by design. Never accepts secret keys or submits transactions.
+    **Network**: Testnet by default. Mainnet requires explicit `ASTRAL_ALLOW_MAINNET=true`.
+    
+    For more details, see:
+    - [GitHub Repository](https://github.com/Poltergeist-Team/poltergeist-astral)
+    - [JSON Contract](https://github.com/Poltergeist-Team/poltergeist-astral/blob/main/docs/CONTRACT.md)
+    - [Detection Rules](https://github.com/Poltergeist-Team/poltergeist-astral/blob/main/docs/RULES.md)
+  version: 0.1.0
+  license:
+    name: MIT
+    url: https://github.com/Poltergeist-Team/poltergeist-astral/blob/main/LICENSE
+  contact:
+    name: POLTERGEIST Team
+    url: https://github.com/Poltergeist-Team/poltergeist-astral/issues
+
+servers:
+  - url: http://localhost:8080
+    description: Local development server
+  - url: https://astral.example.com
+    description: Production deployment (example)
+
+tags:
+  - name: health
+    description: Health check endpoints
+  - name: analysis
+    description: Account analysis endpoints
+  - name: demo
+    description: Synthetic demo data for testing
+  - name: config
+    description: Rule configuration endpoints
+
+paths:
+  /healthz:
+    get:
+      summary: Health check
+      description: Returns OK status if the service is running. Not rate-limited.
+      operationId: healthCheck
+      tags:
+        - health
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                properties:
+                  status:
+                    type: string
+                    enum: [ok]
+                    example: ok
+
+  /demo/stellar_demo:
+    get:
+      summary: Get synthetic demo data
+      description: |
+        Returns pre-computed analysis result demonstrating all 5 detection rules.
+        No network access required. Useful for testing and understanding the output format.
+      operationId: getDemoData
+      tags:
+        - demo
+      responses:
+        '200':
+          description: Synthetic demo analysis result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalysisResult'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /analyze:
+    post:
+      summary: Analyze a Stellar account
+      description: |
+        Fetches account operations from Horizon, applies detection rules, and returns
+        analysis results with findings, graph, timeline, and activity buckets.
+        
+        Results are cached for 60 seconds (configurable via ASTRAL_CACHE_TTL).
+      operationId: analyzeAccount
+      tags:
+        - analysis
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnalyzeRequest'
+            examples:
+              testnet:
+                summary: Testnet account analysis
+                value:
+                  account: GBRPYHIL2CI3WHZDTOOQFC6EB4CGQWF57JSXGW4733FOALXIANSLL2LI
+                  network: testnet
+              mainnet:
+                summary: Mainnet account (requires ASTRAL_ALLOW_MAINNET=true)
+                value:
+                  account: GBRPYHIL2CI3WHZDTOOQFC6EB4CGQWF57JSXGW4733FOALXIANSLL2LI
+                  network: mainnet
+      responses:
+        '200':
+          description: Analysis completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalysisResult'
+        '403':
+          $ref: '#/components/responses/MainnetForbidden'
+        '404':
+          $ref: '#/components/responses/AccountNotFound'
+        '422':
+          $ref: '#/components/responses/InvalidInput'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '502':
+          $ref: '#/components/responses/HorizonUnavailable'
+        '504':
+          $ref: '#/components/responses/HorizonTimeout'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /rules/config:
+    get:
+      summary: Get current rule configuration
+      description: Returns the current detection rule thresholds and parameters.
+      operationId: getRulesConfig
+      tags:
+        - config
+      responses:
+        '200':
+          description: Current rule configuration
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RulesConfig'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  schemas:
+    AnalyzeRequest:
+      type: object
+      required:
+        - account
+        - network
+      properties:
+        account:
+          type: string
+          description: Stellar public address (starts with 'G'). Max 56 characters.
+          pattern: '^G[A-Z2-7]{55}$'
+          minLength: 56
+          maxLength: 56
+          example: GBRPYHIL2CI3WHZDTOOQFC6EB4CGQWF57JSXGW4733FOALXIANSLL2LI
+        network:
+          type: string
+          description: Stellar network to analyze
+          enum:
+            - testnet
+            - mainnet
+          example: testnet
+
+    AnalysisResult:
+      type: object
+      required:
+        - scenario
+        - generatedAt
+        - source
+        - summary
+        - findings
+        - graph
+        - timeline
+        - activity
+      properties:
+        scenario:
+          type: string
+          description: Analysis type
+          enum:
+            - stellar_account
+            - stellar_demo
+          example: stellar_account
+        generatedAt:
+          type: string
+          format: date-time
+          description: ISO 8601 UTC timestamp of analysis generation
+          example: '2026-12-05T18:59:57Z'
+        source:
+          $ref: '#/components/schemas/Source'
+        summary:
+          $ref: '#/components/schemas/Summary'
+        findings:
+          type: array
+          description: Detected suspicious patterns, sorted by severity (high→medium→low) then start time
+          items:
+            $ref: '#/components/schemas/Finding'
+        graph:
+          $ref: '#/components/schemas/Graph'
+        timeline:
+          type: array
+          description: Chronological events with finding associations
+          items:
+            $ref: '#/components/schemas/TimelineEntry'
+        activity:
+          type: array
+          description: Time-bucketed activity counts
+          items:
+            $ref: '#/components/schemas/ActivityBucket'
+
+    Source:
+      type: object
+      required:
+        - kind
+        - network
+        - account
+        - scannedOperations
+        - truncated
+      properties:
+        kind:
+          type: string
+          enum:
+            - stellar
+          example: stellar
+        network:
+          type: string
+          enum:
+            - testnet
+            - mainnet
+          example: testnet
+        account:
+          type: string
+          description: Analyzed Stellar account address
+          example: GBRPYHIL2CI3WHZDTOOQFC6EB4CGQWF57JSXGW4733FOALXIANSLL2LI
+        scannedOperations:
+          type: integer
+          description: Number of operations fetched from Horizon
+          example: 95
+        truncated:
+          type: boolean
+          description: True if more operations exist than were scanned (hit max limit)
+          example: false
+
+    Summary:
+      type: object
+      required:
+        - totalEvents
+        - flaggedEvents
+        - uniqueIps
+        - severity
+        - startTime
+        - endTime
+      properties:
+        totalEvents:
+          type: integer
+          description: Total number of events analyzed
+          example: 95
+        flaggedEvents:
+          type: integer
+          description: Number of events associated with findings
+          example: 83
+        uniqueIps:
+          type: integer
+          description: Number of unique account addresses observed
+          example: 24
+        severity:
+          type: object
+          required:
+            - high
+            - medium
+            - low
+          properties:
+            high:
+              type: integer
+              example: 2
+            medium:
+              type: integer
+              example: 2
+            low:
+              type: integer
+              example: 1
+        startTime:
+          type: string
+          format: date-time
+          description: Earliest event timestamp
+          example: '2026-12-05T18:59:57Z'
+        endTime:
+          type: string
+          format: date-time
+          description: Latest event timestamp
+          example: '2026-12-06T00:29:57Z'
+
+    Finding:
+      type: object
+      required:
+        - id
+        - rule
+        - severity
+        - ips
+        - observed
+        - threshold
+        - timeRange
+        - reason
+        - narrative
+        - evidence
+      properties:
+        id:
+          type: string
+          description: Sequential finding ID (f1, f2, f3...)
+          pattern: '^f\d+$'
+          example: f1
+        rule:
+          type: string
+          description: Detection rule identifier
+          enum:
+            - payment_burst
+            - dusting
+            - account_fanout
+            - round_trip
+            - large_transfer
+          example: dusting
+        severity:
+          type: string
+          enum:
+            - high
+            - medium
+            - low
+          example: high
+        ips:
+          type: array
+          description: Account addresses involved in this finding
+          items:
+            type: string
+          example:
+            - GAEBAGBAFAYDQQCIKBMGA2DQPCAIREEYUCULBOGAZDINRYHI6D4QCCIR
+        observed:
+          type: number
+          description: Observed value that triggered the rule
+          example: 20
+        threshold:
+          type: number
+          description: Configured threshold for this rule
+          example: 20
+        timeRange:
+          type: array
+          description: '[start, end] timestamps for this finding'
+          items:
+            type: string
+            format: date-time
+          minItems: 2
+          maxItems: 2
+          example:
+            - '2026-12-05T18:59:57Z'
+            - '2026-12-05T19:59:57Z'
+        reason:
+          type: string
+          description: Short summary of what was detected
+          example: Pattern consistent with dust attacks or low-value distribution
+        narrative:
+          type: string
+          description: Detailed explanation using hedged language (2-4 sentences)
+          example: Pattern consistent with dust attacks or low-value distribution campaigns. Account sent small-value payments (≤0.001 units) to 20 distinct recipients within a 1-hour period. This activity is frequently observed in account enumeration or phishing attacks.
+        evidence:
+          type: array
+          description: First 8 events supporting this finding
+          maxItems: 8
+          items:
+            $ref: '#/components/schemas/Event'
+        evidenceTotal:
+          type: integer
+          description: Total number of events associated with this finding (may exceed 8)
+          example: 20
+
+    Event:
+      type: object
+      required:
+        - time
+        - src
+        - dst
+        - status
+        - action
+        - asset
+        - amount
+        - txHash
+      properties:
+        time:
+          type: string
+          format: date-time
+          description: Event timestamp (ISO 8601 UTC)
+          example: '2026-12-05T18:59:57Z'
+        src:
+          type: string
+          description: Source account address
+          example: GAEBAGBAFAYDQQCIKBMGA2DQPCAIREEYUCULBOGAZDINRYHI6D4QCCIR
+        dst:
+          type: string
+          description: Destination account address
+          example: GCAIREEYUCULBOGAZDINRYHI6D4QCCIRDEQSSMJZIFEVCWLBNFYXTAMJ
+        status:
+          type: string
+          description: Operation status
+          enum:
+            - ok
+            - failed
+          example: ok
+        action:
+          type: string
+          description: Operation type
+          enum:
+            - payment
+            - create_account
+            - path_payment
+          example: payment
+        asset:
+          type: string
+          description: Asset code (XLM for native, CODE:ISSUER for custom assets)
+          example: XLM
+        amount:
+          type: string
+          description: Amount transferred as decimal string
+          example: '0.0001'
+        txHash:
+          type: string
+          description: Transaction hash
+          example: dusthash_0
+
+    Graph:
+      type: object
+      required:
+        - nodes
+        - edges
+      properties:
+        nodes:
+          type: array
+          description: Account nodes (max 60)
+          items:
+            $ref: '#/components/schemas/GraphNode'
+        edges:
+          type: array
+          description: Interactions between accounts
+          items:
+            $ref: '#/components/schemas/GraphEdge'
+
+    GraphNode:
+      type: object
+      required:
+        - id
+        - flagged
+        - firstSeen
+      properties:
+        id:
+          type: string
+          description: Account address
+          example: GAEBAGBAFAYDQQCIKBMGA2DQPCAIREEYUCULBOGAZDINRYHI6D4QCCIR
+        flagged:
+          type: boolean
+          description: True if this account is associated with any findings
+          example: true
+        firstSeen:
+          type: string
+          format: date-time
+          description: Earliest timestamp this account was observed
+          example: '2026-12-05T18:59:57Z'
+
+    GraphEdge:
+      type: object
+      required:
+        - id
+        - source
+        - target
+        - count
+        - flagged
+        - firstSeen
+      properties:
+        id:
+          type: string
+          description: Unique edge identifier
+          example: e1
+        source:
+          type: string
+          description: Source account address
+          example: GAEBAGBAFAYDQQCIKBMGA2DQPCAIREEYUCULBOGAZDINRYHI6D4QCCIR
+        target:
+          type: string
+          description: Target account address
+          example: GCAIREEYUCULBOGAZDINRYHI6D4QCCIRDEQSSMJZIFEVCWLBNFYXTAMJ
+        count:
+          type: integer
+          description: Number of interactions between these accounts
+          example: 5
+        flagged:
+          type: boolean
+          description: True if this edge is associated with any findings
+          example: true
+        firstSeen:
+          type: string
+          format: date-time
+          description: Earliest interaction timestamp
+          example: '2026-12-05T18:59:57Z'
+
+    TimelineEntry:
+      type: object
+      required:
+        - t
+        - ip
+      properties:
+        t:
+          type: string
+          format: date-time
+          description: Event timestamp
+          example: '2026-12-05T18:59:57Z'
+        ip:
+          type: string
+          description: Account address
+          example: GAEBAGBAFAYDQQCIKBMGA2DQPCAIREEYUCULBOGAZDINRYHI6D4QCCIR
+        findingId:
+          type: string
+          description: Associated finding ID (if any)
+          example: f1
+
+    ActivityBucket:
+      type: object
+      required:
+        - t
+        - normal
+        - flagged
+      properties:
+        t:
+          type: string
+          format: date-time
+          description: Bucket start time
+          example: '2026-12-05T18:55:00Z'
+        normal:
+          type: integer
+          description: Count of non-flagged events in this bucket
+          example: 2
+        flagged:
+          type: integer
+          description: Count of flagged events in this bucket
+          example: 5
+
+    RulesConfig:
+      type: object
+      required:
+        - payment_burst_count
+        - payment_burst_window
+        - dusting_amount
+        - dusting_recipients
+        - dusting_window
+        - account_fanout_count
+        - account_fanout_window
+        - round_trip_count
+        - round_trip_window
+        - large_transfer_multiple
+        - large_transfer_minimum
+        - large_transfer_min_ops
+      properties:
+        payment_burst_count:
+          type: integer
+          description: Minimum payments from one source to trigger payment_burst
+          example: 30
+        payment_burst_window:
+          type: string
+          description: Time window for payment_burst (Go duration string)
+          example: 5m0s
+        dusting_amount:
+          type: number
+          description: Maximum amount to be considered a dust payment
+          example: 0.001
+        dusting_recipients:
+          type: integer
+          description: Minimum distinct recipients to trigger dusting
+          example: 20
+        dusting_window:
+          type: string
+          description: Time window for dusting (Go duration string)
+          example: 1h0m0s
+        account_fanout_count:
+          type: integer
+          description: Minimum account creations to trigger account_fanout
+          example: 10
+        account_fanout_window:
+          type: string
+          description: Time window for account_fanout (Go duration string)
+          example: 1h0m0s
+        round_trip_count:
+          type: integer
+          description: Minimum payments each direction to trigger round_trip
+          example: 5
+        round_trip_window:
+          type: string
+          description: Time window for round_trip (Go duration string)
+          example: 1h0m0s
+        large_transfer_multiple:
+          type: number
+          description: Multiplier above median to trigger large_transfer
+          example: 10
+        large_transfer_minimum:
+          type: number
+          description: Minimum absolute amount to trigger large_transfer
+          example: 1000
+        large_transfer_min_ops:
+          type: integer
+          description: Minimum operations from source to calculate median
+          example: 10
+
+    ErrorResponse:
+      type: object
+      required:
+        - detail
+      properties:
+        detail:
+          type: string
+          description: Human-readable error message
+          example: Enter a valid Stellar account address (starts with G).
+
+  responses:
+    InvalidInput:
+      description: Invalid request input (bad account address, network, or format)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            badAccount:
+              summary: Invalid account address
+              value:
+                detail: Enter a valid Stellar account address (starts with G).
+            secretKey:
+              summary: Secret key rejected
+              value:
+                detail: That looks like a secret key. Never share it. Enter a public account address that starts with G.
+            badNetwork:
+              summary: Invalid network
+              value:
+                detail: Network must be 'testnet' or 'mainnet'.
+            missingField:
+              summary: Missing required field
+              value:
+                detail: Missing required field 'account'.
+
+    MainnetForbidden:
+      description: Mainnet analysis is disabled (ASTRAL_ALLOW_MAINNET=false)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            detail: Mainnet analysis is disabled. Set ASTRAL_ALLOW_MAINNET=true to enable.
+
+    AccountNotFound:
+      description: Account does not exist on the specified network
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            detail: Account not found on testnet.
+
+    RateLimited:
+      description: Rate limit exceeded (default 2 requests per second per IP)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            detail: Rate limit exceeded. Try again in a moment.
+
+    HorizonUnavailable:
+      description: Horizon API is unavailable or returned an error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            detail: Stellar network temporarily unavailable. Please try again.
+
+    HorizonTimeout:
+      description: Horizon API request timed out
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            detail: Request to Stellar network timed out. Please try again.
+
+    InternalError:
+      description: Unexpected internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            detail: Internal error. Please try again or contact support.
+
+  securitySchemes: {}
+
+security: []
