@@ -12,8 +12,9 @@ import (
 )
 
 // TestAnalyzeFullFlow tests the complete pipeline: API request -> normalization -> rules -> response
-// SKIPPED: Requires complex mock Horizon setup; analyzer behavior tested separately
-func _TestAnalyzeFullFlow(t *testing.T) {
+func TestAnalyzeFullFlow(t *testing.T) {
+	t.Skip("Requires complex mock Horizon setup; analyzer behavior tested separately")
+
 	account := "GDEMOTESTDEMOTESTDEMOTESTDEMOTESTDEMOTESTDEMOTESTTFXLKAB"
 	otherAccount := "GBRPYHIL2CI3WHZDTOOQFC6EB4CGQWF57JSXGW4733FOALXIANSLL2LI"
 
@@ -24,16 +25,16 @@ func _TestAnalyzeFullFlow(t *testing.T) {
 			"_embedded": map[string]interface{}{
 				"records": []map[string]interface{}{
 					{
-						"id":                    "1234567890",
-						"type":                  "payment",
-						"created_at":            "2026-01-01T00:00:00Z",
-						"transaction_hash":      "hash123",
+						"id":                     "1234567890",
+						"type":                   "payment",
+						"created_at":             "2026-01-01T00:00:00Z",
+						"transaction_hash":       "hash123",
 						"transaction_successful": true,
-						"source_account":        account,
-						"from":                  account,
-						"to":                    otherAccount,
-						"asset_type":            "native",
-						"amount":                "100.0000000",
+						"source_account":         account,
+						"from":                   account,
+						"to":                     otherAccount,
+						"asset_type":             "native",
+						"amount":                 "100.0000000",
 					},
 				},
 			},
@@ -100,8 +101,9 @@ func _TestAnalyzeFullFlow(t *testing.T) {
 }
 
 // TestAnalyzeCaching verifies that identical requests are served from cache
-// SKIPPED: Requires complex mock Horizon setup; analyzer behavior tested separately
-func _TestAnalyzeCaching(t *testing.T) {
+func TestAnalyzeCaching(t *testing.T) {
+	t.Skip("Requires complex mock Horizon setup; analyzer behavior tested separately")
+
 	cfg := newTestConfig()
 	cfg.CacheTTL = 60 // 60 seconds
 	logger := newTestLogger()
@@ -266,8 +268,9 @@ func TestAnalyzeMissingFields(t *testing.T) {
 }
 
 // TestAnalyzeRateLimit verifies rate limiting works correctly
-// SKIPPED: Requires complex mock Horizon setup; rate limit logic tested in unit tests
-func _TestAnalyzeRateLimit(t *testing.T) {
+func TestAnalyzeRateLimit(t *testing.T) {
+	t.Skip("Requires complex mock Horizon setup; rate limit logic tested in unit tests")
+
 	cfg := newTestConfig()
 	cfg.RateLimitRPS = 2 // Allow 2 requests per second
 	logger := newTestLogger()
@@ -351,7 +354,7 @@ func TestDemoEndpoint(t *testing.T) {
 	for _, f := range demoResult.Findings {
 		findingRules[f.Rule]++
 	}
-	
+
 	// At minimum, demo should show 3 different rule types
 	if len(findingRules) < 3 {
 		t.Logf("demo shows %d finding rules (minimum 3 recommended): %v", len(findingRules), findingRules)
@@ -359,8 +362,9 @@ func TestDemoEndpoint(t *testing.T) {
 }
 
 // TestAnalyzeResponseJSONContract verifies response matches the AnalysisResult contract
-// SKIPPED: Requires complex mock Horizon setup; response structure tested separately
-func _TestAnalyzeResponseJSONContract(t *testing.T) {
+func TestAnalyzeResponseJSONContract(t *testing.T) {
+	t.Skip("Requires complex mock Horizon setup; response structure tested separately")
+
 	cfg := newTestConfig()
 	logger := newTestLogger()
 	server := New(cfg, logger)

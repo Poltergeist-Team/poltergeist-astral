@@ -11,21 +11,21 @@ import (
 
 // AccountMetadata contains enriched account information from Horizon
 type AccountMetadata struct {
-	ID              string    `json:"id"`
-	AccountID       string    `json:"account_id"`
-	Balance         string    `json:"balance"`
-	SequenceNum     string    `json:"sequence"`
-	SubentryCount   int       `json:"subentry_count"`
-	CreatedAt       time.Time `json:"created_at"`
-	SignerCount     int       `json:"signer_count"`
-	IsMultisig      bool      `json:"is_multisig"`
-	InflationDest   string    `json:"inflation_dest,omitempty"`
-	HomeDomain      string    `json:"home_domain,omitempty"`
-	Flags           int       `json:"flags"`
-	FetchedAt       time.Time `json:"fetched_at"`
-	FetchError      string    `json:"fetch_error,omitempty"`
-	HasValidHomeDomain bool   `json:"has_valid_home_domain"`
-	HasInflationSet bool     `json:"has_inflation_set"`
+	ID                 string    `json:"id"`
+	AccountID          string    `json:"account_id"`
+	Balance            string    `json:"balance"`
+	SequenceNum        string    `json:"sequence"`
+	SubentryCount      int       `json:"subentry_count"`
+	CreatedAt          time.Time `json:"created_at"`
+	SignerCount        int       `json:"signer_count"`
+	IsMultisig         bool      `json:"is_multisig"`
+	InflationDest      string    `json:"inflation_dest,omitempty"`
+	HomeDomain         string    `json:"home_domain,omitempty"`
+	Flags              int       `json:"flags"`
+	FetchedAt          time.Time `json:"fetched_at"`
+	FetchError         string    `json:"fetch_error,omitempty"`
+	HasValidHomeDomain bool      `json:"has_valid_home_domain"`
+	HasInflationSet    bool      `json:"has_inflation_set"`
 }
 
 // FetchAccountMetadata fetches account metadata from Horizon
@@ -65,8 +65,8 @@ func (c *Client) FetchAccountMetadata(ctx context.Context, network, accountID st
 		}
 
 		metadata := &AccountMetadata{
-			AccountID:  accountID,
-			FetchedAt:  time.Now().UTC(),
+			AccountID: accountID,
+			FetchedAt: time.Now().UTC(),
 		}
 
 		// Extract fields

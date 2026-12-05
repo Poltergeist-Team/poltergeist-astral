@@ -16,9 +16,9 @@ type RiskScorer struct {
 // NewRiskScorer creates a risk scorer with default weights
 func NewRiskScorer() *RiskScorer {
 	return &RiskScorer{
-		HighWeight:   30,   // High severity: 30 points each
-		MediumWeight: 15,   // Medium severity: 15 points each
-		LowWeight:    5,    // Low severity: 5 points each
+		HighWeight:   30, // High severity: 30 points each
+		MediumWeight: 15, // Medium severity: 15 points each
+		LowWeight:    5,  // Low severity: 5 points each
 		RuleWeights:  make(map[string]int),
 	}
 }

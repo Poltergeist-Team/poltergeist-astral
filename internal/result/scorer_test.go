@@ -41,9 +41,9 @@ func TestCalculateScoreSingleFinding(t *testing.T) {
 func TestCalculateScoreMultipleFindings(t *testing.T) {
 	scorer := NewRiskScorer()
 	findings := []rules.Match{
-		{Rule: "dusting", Severity: "high"},      // 30
+		{Rule: "dusting", Severity: "high"},         // 30
 		{Rule: "payment_burst", Severity: "medium"}, // 15
-		{Rule: "round_trip", Severity: "low"},   // 5
+		{Rule: "round_trip", Severity: "low"},       // 5
 	}
 
 	score := scorer.CalculateScore(findings)
@@ -131,8 +131,8 @@ func TestSetRuleWeight(t *testing.T) {
 // TestBreakdownByRule tests rule-based breakdown
 func TestBreakdownByRule(t *testing.T) {
 	findings := []rules.Match{
-		{Rule: "dusting", Severity: "high"},      // 30
-		{Rule: "dusting", Severity: "high"},      // 30
+		{Rule: "dusting", Severity: "high"},         // 30
+		{Rule: "dusting", Severity: "high"},         // 30
 		{Rule: "payment_burst", Severity: "medium"}, // 15
 	}
 

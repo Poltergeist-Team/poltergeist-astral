@@ -69,12 +69,12 @@ func TestValidate(t *testing.T) {
 		{
 			name: "valid config",
 			cfg: &Config{
-				Addr:        ":8080",
-				MaxOps:      1000,
-				HTTPTimeout: 10 * time.Second,
-				CacheTTL:    60 * time.Second,
+				Addr:         ":8080",
+				MaxOps:       1000,
+				HTTPTimeout:  10 * time.Second,
+				CacheTTL:     60 * time.Second,
 				RateLimitRPS: 2,
-				CORSOrigins: []string{"http://localhost:5173"},
+				CORSOrigins:  []string{"http://localhost:5173"},
 			},
 			wantErr: false,
 		},

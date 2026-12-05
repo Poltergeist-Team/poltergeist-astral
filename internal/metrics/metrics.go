@@ -11,25 +11,25 @@ type Metrics struct {
 	mu sync.RWMutex
 
 	// Request metrics
-	RequestsTotal        map[string]map[string]int64 // {method}{status} -> count
-	RequestsDuration     map[string][]float64        // {endpoint} -> durations in ms
-	RequestsInFlight     int64
+	RequestsTotal    map[string]map[string]int64 // {method}{status} -> count
+	RequestsDuration map[string][]float64        // {endpoint} -> durations in ms
+	RequestsInFlight int64
 
 	// Cache metrics
-	CacheHitsTotal       map[string]int64 // {endpoint} -> count
-	CacheMissesTotal     map[string]int64 // {endpoint} -> count
+	CacheHitsTotal   map[string]int64 // {endpoint} -> count
+	CacheMissesTotal map[string]int64 // {endpoint} -> count
 
 	// Horizon metrics
-	HorizonCallsTotal    int64
-	HorizonErrorsTotal   map[string]int64 // {reason} -> count
-	HorizonDurationMs    []float64
+	HorizonCallsTotal  int64
+	HorizonErrorsTotal map[string]int64 // {reason} -> count
+	HorizonDurationMs  []float64
 
 	// Rule detection metrics
 	FindingsDetectedTotal map[string]int64 // {rule} -> count
 	AccountsAnalyzedTotal int64
 
 	// Error metrics
-	ErrorsTotal          map[string]int64 // {error_type} -> count
+	ErrorsTotal map[string]int64 // {error_type} -> count
 }
 
 // New creates a new Metrics instance
@@ -297,14 +297,14 @@ func (m *Metrics) GetStats() map[string]interface{} {
 	defer m.mu.RUnlock()
 
 	return map[string]interface{}{
-		"accounts_analyzed":      m.AccountsAnalyzedTotal,
-		"requests_total":         countTotal(m.RequestsTotal),
-		"cache_hit_rate":         cacheHitRate(m.CacheHitsTotal, m.CacheMissesTotal),
-		"horizon_calls":          m.HorizonCallsTotal,
-		"horizon_errors":         countTotal(toMap(m.HorizonErrorsTotal)),
-		"requests_in_flight":     m.RequestsInFlight,
-		"total_errors":           countTotal(toMap(m.ErrorsTotal)),
-		"timestamp":              time.Now().UTC(),
+		"accounts_analyzed":  m.AccountsAnalyzedTotal,
+		"requests_total":     countTotal(m.RequestsTotal),
+		"cache_hit_rate":     cacheHitRate(m.CacheHitsTotal, m.CacheMissesTotal),
+		"horizon_calls":      m.HorizonCallsTotal,
+		"horizon_errors":     countTotal(toMap(m.HorizonErrorsTotal)),
+		"requests_in_flight": m.RequestsInFlight,
+		"total_errors":       countTotal(toMap(m.ErrorsTotal)),
+		"timestamp":          time.Now().UTC(),
 	}
 }
 

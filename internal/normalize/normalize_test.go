@@ -9,24 +9,24 @@ import (
 
 func TestNormalizePayment(t *testing.T) {
 	tests := []struct {
-		name  string
-		ops   []horizon.Operation
-		want  []Event
+		name string
+		ops  []horizon.Operation
+		want []Event
 	}{
 		{
 			name: "single payment native",
 			ops: []horizon.Operation{
 				{
-					ID:                   "op1",
-					Type:                 "payment",
-					CreatedAt:            time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC),
-					TransactionHash:      "hash1",
+					ID:                    "op1",
+					Type:                  "payment",
+					CreatedAt:             time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC),
+					TransactionHash:       "hash1",
 					TransactionSuccessful: true,
-					SourceAccount:        "GABC",
-					From:                 "GABC",
-					To:                   "GXYZ",
-					AssetType:            "native",
-					Amount:               "100.5",
+					SourceAccount:         "GABC",
+					From:                  "GABC",
+					To:                    "GXYZ",
+					AssetType:             "native",
+					Amount:                "100.5",
 				},
 			},
 			want: []Event{
@@ -46,18 +46,18 @@ func TestNormalizePayment(t *testing.T) {
 			name: "payment with custom asset",
 			ops: []horizon.Operation{
 				{
-					ID:                   "op1",
-					Type:                 "payment",
-					CreatedAt:            time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC),
-					TransactionHash:      "hash1",
+					ID:                    "op1",
+					Type:                  "payment",
+					CreatedAt:             time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC),
+					TransactionHash:       "hash1",
 					TransactionSuccessful: true,
-					SourceAccount:        "GABC",
-					From:                 "GABC",
-					To:                   "GXYZ",
-					AssetType:            "credit_alphanum4",
-					AssetCode:            "USDC",
-					AssetIssuer:          "GISSUER123",
-					Amount:               "50.25",
+					SourceAccount:         "GABC",
+					From:                  "GABC",
+					To:                    "GXYZ",
+					AssetType:             "credit_alphanum4",
+					AssetCode:             "USDC",
+					AssetIssuer:           "GISSUER123",
+					Amount:                "50.25",
 				},
 			},
 			want: []Event{
@@ -77,16 +77,16 @@ func TestNormalizePayment(t *testing.T) {
 			name: "failed payment",
 			ops: []horizon.Operation{
 				{
-					ID:                   "op1",
-					Type:                 "payment",
-					CreatedAt:            time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC),
-					TransactionHash:      "hash1",
+					ID:                    "op1",
+					Type:                  "payment",
+					CreatedAt:             time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC),
+					TransactionHash:       "hash1",
 					TransactionSuccessful: false,
-					SourceAccount:        "GABC",
-					From:                 "GABC",
-					To:                   "GXYZ",
-					AssetType:            "native",
-					Amount:               "100",
+					SourceAccount:         "GABC",
+					From:                  "GABC",
+					To:                    "GXYZ",
+					AssetType:             "native",
+					Amount:                "100",
 				},
 			},
 			want: []Event{
@@ -122,15 +122,15 @@ func TestNormalizePayment(t *testing.T) {
 func TestNormalizeCreateAccount(t *testing.T) {
 	ops := []horizon.Operation{
 		{
-			ID:                   "op1",
-			Type:                 "create_account",
-			CreatedAt:            time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC),
-			TransactionHash:      "hash1",
+			ID:                    "op1",
+			Type:                  "create_account",
+			CreatedAt:             time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC),
+			TransactionHash:       "hash1",
 			TransactionSuccessful: true,
-			SourceAccount:        "GFUNDER",
-			Funder:               "GFUNDER",
-			Account:              "GNEW",
-			StartingBalance:      "2",
+			SourceAccount:         "GFUNDER",
+			Funder:                "GFUNDER",
+			Account:               "GNEW",
+			StartingBalance:       "2",
 		},
 	}
 
@@ -148,16 +148,16 @@ func TestNormalizeCreateAccount(t *testing.T) {
 func TestNormalizePathPayment(t *testing.T) {
 	ops := []horizon.Operation{
 		{
-			ID:                   "op1",
-			Type:                 "path_payment_strict_send",
-			CreatedAt:            time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC),
-			TransactionHash:      "hash1",
+			ID:                    "op1",
+			Type:                  "path_payment_strict_send",
+			CreatedAt:             time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC),
+			TransactionHash:       "hash1",
 			TransactionSuccessful: true,
-			SourceAccount:        "GABC",
-			From:                 "GABC",
-			To:                   "GXYZ",
-			AssetType:            "native",
-			Amount:               "100",
+			SourceAccount:         "GABC",
+			From:                  "GABC",
+			To:                    "GXYZ",
+			AssetType:             "native",
+			Amount:                "100",
 		},
 	}
 

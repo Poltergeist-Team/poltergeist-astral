@@ -33,32 +33,32 @@ func GenerateDemoResult() *result.AnalysisResult {
 	// 1. Dusting: 20+ dust payments from subject to distinct recipients (1 hour window)
 	for i := 0; i < 20; i++ {
 		ops = append(ops, horizon.Operation{
-			ID:                   fmt.Sprintf("dust_%d", i),
-			Type:                 "payment",
-			CreatedAt:            now.Add(time.Duration(i*2) * time.Minute),
-			TransactionHash:      fmt.Sprintf("dusthash_%d", i),
+			ID:                    fmt.Sprintf("dust_%d", i),
+			Type:                  "payment",
+			CreatedAt:             now.Add(time.Duration(i*2) * time.Minute),
+			TransactionHash:       fmt.Sprintf("dusthash_%d", i),
 			TransactionSuccessful: true,
-			SourceAccount:        subject,
-			From:                 subject,
-			To:                   recipients[i],
-			AssetType:            "native",
-			Amount:               "0.0001",
+			SourceAccount:         subject,
+			From:                  subject,
+			To:                    recipients[i],
+			AssetType:             "native",
+			Amount:                "0.0001",
 		})
 	}
 
 	// 2. Payment burst: 30+ payments from subject in a 5-minute window
 	for i := 0; i < 35; i++ {
 		ops = append(ops, horizon.Operation{
-			ID:                   fmt.Sprintf("burst_%d", i),
-			Type:                 "payment",
-			CreatedAt:            now.Add(1*time.Hour).Add(time.Duration(i*5) * time.Second),
-			TransactionHash:      fmt.Sprintf("bursthash_%d", i),
+			ID:                    fmt.Sprintf("burst_%d", i),
+			Type:                  "payment",
+			CreatedAt:             now.Add(1 * time.Hour).Add(time.Duration(i*5) * time.Second),
+			TransactionHash:       fmt.Sprintf("bursthash_%d", i),
 			TransactionSuccessful: true,
-			SourceAccount:        subject,
-			From:                 subject,
-			To:                   recipients[i%20],
-			AssetType:            "native",
-			Amount:               "50",
+			SourceAccount:         subject,
+			From:                  subject,
+			To:                    recipients[i%20],
+			AssetType:             "native",
+			Amount:                "50",
 		})
 	}
 
@@ -66,46 +66,46 @@ func GenerateDemoResult() *result.AnalysisResult {
 	for i := 0; i < 6; i++ {
 		// subject -> peer
 		ops = append(ops, horizon.Operation{
-			ID:                   fmt.Sprintf("rt_a_%d", i),
-			Type:                 "payment",
-			CreatedAt:            now.Add(2*time.Hour).Add(time.Duration(i*5) * time.Minute),
-			TransactionHash:      fmt.Sprintf("rthash_a_%d", i),
+			ID:                    fmt.Sprintf("rt_a_%d", i),
+			Type:                  "payment",
+			CreatedAt:             now.Add(2 * time.Hour).Add(time.Duration(i*5) * time.Minute),
+			TransactionHash:       fmt.Sprintf("rthash_a_%d", i),
 			TransactionSuccessful: true,
-			SourceAccount:        subject,
-			From:                 subject,
-			To:                   roundTripPeer,
-			AssetType:            "native",
-			Amount:               "100",
+			SourceAccount:         subject,
+			From:                  subject,
+			To:                    roundTripPeer,
+			AssetType:             "native",
+			Amount:                "100",
 		})
 
 		// peer -> subject
 		ops = append(ops, horizon.Operation{
-			ID:                   fmt.Sprintf("rt_b_%d", i),
-			Type:                 "payment",
-			CreatedAt:            now.Add(2*time.Hour).Add(time.Duration(i*5+2) * time.Minute),
-			TransactionHash:      fmt.Sprintf("rthash_b_%d", i),
+			ID:                    fmt.Sprintf("rt_b_%d", i),
+			Type:                  "payment",
+			CreatedAt:             now.Add(2 * time.Hour).Add(time.Duration(i*5+2) * time.Minute),
+			TransactionHash:       fmt.Sprintf("rthash_b_%d", i),
 			TransactionSuccessful: true,
-			SourceAccount:        roundTripPeer,
-			From:                 roundTripPeer,
-			To:                   subject,
-			AssetType:            "native",
-			Amount:               "100",
+			SourceAccount:         roundTripPeer,
+			From:                  roundTripPeer,
+			To:                    subject,
+			AssetType:             "native",
+			Amount:                "100",
 		})
 	}
 
 	// 4. Account fanout: 15+ account creation operations in 1 hour window
 	for i := 0; i < 15; i++ {
 		ops = append(ops, horizon.Operation{
-			ID:                   fmt.Sprintf("create_account_%d", i),
-			Type:                 "create_account",
-			CreatedAt:            now.Add(3*time.Hour).Add(time.Duration(i*3) * time.Minute),
-			TransactionHash:      fmt.Sprintf("createhash_%d", i),
+			ID:                    fmt.Sprintf("create_account_%d", i),
+			Type:                  "create_account",
+			CreatedAt:             now.Add(3 * time.Hour).Add(time.Duration(i*3) * time.Minute),
+			TransactionHash:       fmt.Sprintf("createhash_%d", i),
 			TransactionSuccessful: true,
-			SourceAccount:        subject,
-			From:                 subject,
-			To:                   newAccounts[i],
-			AssetType:            "native",
-			Amount:               "10", // Funding amount
+			SourceAccount:         subject,
+			From:                  subject,
+			To:                    newAccounts[i],
+			AssetType:             "native",
+			Amount:                "10", // Funding amount
 		})
 	}
 
@@ -113,30 +113,30 @@ func GenerateDemoResult() *result.AnalysisResult {
 	// First, add some normal baseline payments
 	for i := 0; i < 12; i++ {
 		ops = append(ops, horizon.Operation{
-			ID:                   fmt.Sprintf("baseline_%d", i),
-			Type:                 "payment",
-			CreatedAt:            now.Add(4*time.Hour).Add(time.Duration(i) * time.Minute),
-			TransactionHash:      fmt.Sprintf("baselinehash_%d", i),
+			ID:                    fmt.Sprintf("baseline_%d", i),
+			Type:                  "payment",
+			CreatedAt:             now.Add(4 * time.Hour).Add(time.Duration(i) * time.Minute),
+			TransactionHash:       fmt.Sprintf("baselinehash_%d", i),
 			TransactionSuccessful: true,
-			SourceAccount:        subject,
-			From:                 subject,
-			To:                   recipients[i],
-			AssetType:            "native",
-			Amount:               "5", // Small baseline amount
+			SourceAccount:         subject,
+			From:                  subject,
+			To:                    recipients[i],
+			AssetType:             "native",
+			Amount:                "5", // Small baseline amount
 		})
 	}
 	// Then add a large outlier payment (>10x median)
 	ops = append(ops, horizon.Operation{
-		ID:                   "large_transfer_1",
-		Type:                 "payment",
-		CreatedAt:            now.Add(5*time.Hour).Add(30 * time.Minute),
-		TransactionHash:      "largehash_1",
+		ID:                    "large_transfer_1",
+		Type:                  "payment",
+		CreatedAt:             now.Add(5 * time.Hour).Add(30 * time.Minute),
+		TransactionHash:       "largehash_1",
 		TransactionSuccessful: true,
-		SourceAccount:        subject,
-		From:                 subject,
-		To:                   recipients[20],
-		AssetType:            "native",
-		Amount:               "5000", // Large amount: >10x median of 5, >1000 minimum
+		SourceAccount:         subject,
+		From:                  subject,
+		To:                    recipients[20],
+		AssetType:             "native",
+		Amount:                "5000", // Large amount: >10x median of 5, >1000 minimum
 	})
 
 	// Normalize

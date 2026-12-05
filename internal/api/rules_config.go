@@ -12,22 +12,22 @@ import (
 // RuleConfigRequest represents a request to update rule configuration.
 type RuleConfigRequest struct {
 	// Payment burst thresholds
-	PaymentBurstCount  *int    `json:"payment_burst_count,omitempty"`
-	PaymentBurstMinutes *int    `json:"payment_burst_minutes,omitempty"` // Convert to duration
-	
+	PaymentBurstCount   *int `json:"payment_burst_count,omitempty"`
+	PaymentBurstMinutes *int `json:"payment_burst_minutes,omitempty"` // Convert to duration
+
 	// Dusting thresholds
 	DustingAmount     *float64 `json:"dusting_amount,omitempty"`
 	DustingRecipients *int     `json:"dusting_recipients,omitempty"`
 	DustingHours      *int     `json:"dusting_hours,omitempty"` // Convert to duration
-	
+
 	// Account fanout thresholds
-	AccountFanoutCount  *int `json:"account_fanout_count,omitempty"`
-	AccountFanoutHours  *int `json:"account_fanout_hours,omitempty"` // Convert to duration
-	
+	AccountFanoutCount *int `json:"account_fanout_count,omitempty"`
+	AccountFanoutHours *int `json:"account_fanout_hours,omitempty"` // Convert to duration
+
 	// Round trip thresholds
 	RoundTripCount *int `json:"round_trip_count,omitempty"`
 	RoundTripHours *int `json:"round_trip_hours,omitempty"` // Convert to duration
-	
+
 	// Large transfer thresholds
 	LargeTransferMultiple *float64 `json:"large_transfer_multiple,omitempty"`
 	LargeTransferMinimum  *float64 `json:"large_transfer_minimum,omitempty"`
@@ -53,14 +53,14 @@ type RuleConfigResponse struct {
 // configFromRequest converts a request to a rules.Config, applying only specified updates.
 func (s *Server) configFromRequest(req RuleConfigRequest, current rules.Config) rules.Config {
 	cfg := current
-	
+
 	if req.PaymentBurstCount != nil {
 		cfg.PaymentBurstCount = *req.PaymentBurstCount
 	}
 	if req.PaymentBurstMinutes != nil {
 		cfg.PaymentBurstWindow = time.Duration(*req.PaymentBurstMinutes) * time.Minute
 	}
-	
+
 	if req.DustingAmount != nil {
 		cfg.DustingAmount = *req.DustingAmount
 	}
@@ -70,21 +70,21 @@ func (s *Server) configFromRequest(req RuleConfigRequest, current rules.Config) 
 	if req.DustingHours != nil {
 		cfg.DustingWindow = time.Duration(*req.DustingHours) * time.Hour
 	}
-	
+
 	if req.AccountFanoutCount != nil {
 		cfg.AccountFanoutCount = *req.AccountFanoutCount
 	}
 	if req.AccountFanoutHours != nil {
 		cfg.AccountFanoutWindow = time.Duration(*req.AccountFanoutHours) * time.Hour
 	}
-	
+
 	if req.RoundTripCount != nil {
 		cfg.RoundTripCount = *req.RoundTripCount
 	}
 	if req.RoundTripHours != nil {
 		cfg.RoundTripWindow = time.Duration(*req.RoundTripHours) * time.Hour
 	}
-	
+
 	if req.LargeTransferMultiple != nil {
 		cfg.LargeTransferMultiple = *req.LargeTransferMultiple
 	}
@@ -94,7 +94,7 @@ func (s *Server) configFromRequest(req RuleConfigRequest, current rules.Config) 
 	if req.LargeTransferMinOps != nil {
 		cfg.LargeTransferMinOps = *req.LargeTransferMinOps
 	}
-	
+
 	return cfg
 }
 
@@ -133,7 +133,7 @@ func (s *Server) handleRulesConfig(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleGetRulesConfig(w http.ResponseWriter, r *http.Request) {
 	cfg := s.analyzer.GetRulesConfig()
 	resp := responseFromConfig(cfg)
-	
+
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
 	if err := json.NewEncoder(w).Encode(resp); err != nil {
@@ -149,23 +149,23 @@ func (s *Server) handlePutRulesConfig(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer r.Body.Close()
-	
+
 	// Get current config and apply updates
 	currentCfg := s.analyzer.GetRulesConfig()
 	newCfg := s.configFromRequest(req, currentCfg)
-	
+
 	// Validate thresholds
 	if err := validateRulesConfig(newCfg); err != nil {
 		s.writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	
+
 	// Update the analyzer
 	if err := s.analyzer.SetRulesConfig(newCfg); err != nil {
 		s.writeError(w, http.StatusInternalServerError, fmt.Sprintf("Failed to update config: %v", err))
 		return
 	}
-	
+
 	resp := responseFromConfig(newCfg)
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
@@ -182,7 +182,7 @@ func validateRulesConfig(cfg rules.Config) error {
 	if cfg.PaymentBurstWindow < time.Minute {
 		return fmt.Errorf("payment_burst_window must be >= 1 minute")
 	}
-	
+
 	if cfg.DustingAmount < 0 {
 		return fmt.Errorf("dusting_amount must be >= 0")
 	}
@@ -192,21 +192,21 @@ func validateRulesConfig(cfg rules.Config) error {
 	if cfg.DustingWindow < time.Minute {
 		return fmt.Errorf("dusting_window must be >= 1 minute")
 	}
-	
+
 	if cfg.AccountFanoutCount < 1 {
 		return fmt.Errorf("account_fanout_count must be >= 1")
 	}
 	if cfg.AccountFanoutWindow < time.Minute {
 		return fmt.Errorf("account_fanout_window must be >= 1 minute")
 	}
-	
+
 	if cfg.RoundTripCount < 1 {
 		return fmt.Errorf("round_trip_count must be >= 1")
 	}
 	if cfg.RoundTripWindow < time.Minute {
 		return fmt.Errorf("round_trip_window must be >= 1 minute")
 	}
-	
+
 	if cfg.LargeTransferMultiple < 1 {
 		return fmt.Errorf("large_transfer_multiple must be >= 1")
 	}
@@ -216,7 +216,7 @@ func validateRulesConfig(cfg rules.Config) error {
 	if cfg.LargeTransferMinOps < 1 {
 		return fmt.Errorf("large_transfer_min_ops must be >= 1")
 	}
-	
+
 	return nil
 }
 

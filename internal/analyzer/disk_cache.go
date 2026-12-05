@@ -20,13 +20,13 @@ type DiskCache struct {
 
 // CachedOperations holds operation data with metadata
 type CachedOperations struct {
-	Network     string               `json:"network"`
-	Account     string               `json:"account"`
-	Operations  []normalize.Event    `json:"operations"`
-	OperationCount int                `json:"operation_count"`
-	IsTruncated bool                 `json:"is_truncated"`
-	CachedAt    time.Time            `json:"cached_at"`
-	FetchedAt   time.Time            `json:"fetched_at"`
+	Network        string            `json:"network"`
+	Account        string            `json:"account"`
+	Operations     []normalize.Event `json:"operations"`
+	OperationCount int               `json:"operation_count"`
+	IsTruncated    bool              `json:"is_truncated"`
+	CachedAt       time.Time         `json:"cached_at"`
+	FetchedAt      time.Time         `json:"fetched_at"`
 }
 
 // NewDiskCache creates a new disk-based cache
@@ -204,10 +204,10 @@ func (dc *DiskCache) GetSize() (int64, error) {
 
 // GetCacheStats returns cache statistics
 type CacheStats struct {
-	TotalEntries int64         `json:"total_entries"`
-	TotalSize    int64         `json:"total_size_bytes"`
-	OldestEntry  time.Time     `json:"oldest_entry"`
-	NewestEntry  time.Time     `json:"newest_entry"`
+	TotalEntries int64     `json:"total_entries"`
+	TotalSize    int64     `json:"total_size_bytes"`
+	OldestEntry  time.Time `json:"oldest_entry"`
+	NewestEntry  time.Time `json:"newest_entry"`
 }
 
 // GetStats returns cache statistics

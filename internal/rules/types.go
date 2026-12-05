@@ -23,15 +23,15 @@ type Rule interface {
 
 // Match represents a detected suspicious pattern
 type Match struct {
-	Rule       string
-	Severity   Severity
-	Accounts   []string // affected accounts
-	Observed   float64
-	Threshold  float64
-	Start      time.Time
-	End        time.Time
-	Events     []normalize.Event // all matching events
-	Reason     string
+	Rule      string
+	Severity  Severity
+	Accounts  []string // affected accounts
+	Observed  float64
+	Threshold float64
+	Start     time.Time
+	End       time.Time
+	Events    []normalize.Event // all matching events
+	Reason    string
 }
 
 // Config holds detection rule thresholds

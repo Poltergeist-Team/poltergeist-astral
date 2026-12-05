@@ -37,21 +37,20 @@ func createTestServerWithConfig(cfg *config.Config) *Server {
 
 func newRulesConfigTestConfig() *config.Config {
 	return &config.Config{
-		Addr:                "127.0.0.1:0",
-		HorizonTestnetURL:   "https://horizon-testnet.stellar.org",
-		HorizonMainnetURL:   "https://public-horizon.stellar.org",
-		HTTPTimeout:         10 * time.Second,
-		CacheTTL:            1 * time.Hour,
-		AllowMainnet:        false,
-		RateLimitRPS:        2,
-		MaxOps:              1000,
+		Addr:              "127.0.0.1:0",
+		HorizonTestnetURL: "https://horizon-testnet.stellar.org",
+		HorizonMainnetURL: "https://public-horizon.stellar.org",
+		HTTPTimeout:       10 * time.Second,
+		CacheTTL:          1 * time.Hour,
+		AllowMainnet:      false,
+		RateLimitRPS:      2,
+		MaxOps:            1000,
 	}
 }
 
 func newRulesConfigTestLogger() *slog.Logger {
 	return slog.New(slog.NewTextHandler(io.Discard, nil))
 }
-
 
 func TestGetRulesConfig(t *testing.T) {
 	server, cleanup := setupTestServer(t)
@@ -138,15 +137,15 @@ func TestPutRulesConfigFull(t *testing.T) {
 	defer cleanup()
 
 	req := RuleConfigRequest{
-		PaymentBurstCount:    intPtr(60),
-		PaymentBurstMinutes:  intPtr(10),
-		DustingAmount:        floatPtr(0.002),
-		DustingRecipients:    intPtr(25),
-		DustingHours:         intPtr(2),
-		AccountFanoutCount:   intPtr(15),
-		AccountFanoutHours:   intPtr(2),
-		RoundTripCount:       intPtr(8),
-		RoundTripHours:       intPtr(2),
+		PaymentBurstCount:     intPtr(60),
+		PaymentBurstMinutes:   intPtr(10),
+		DustingAmount:         floatPtr(0.002),
+		DustingRecipients:     intPtr(25),
+		DustingHours:          intPtr(2),
+		AccountFanoutCount:    intPtr(15),
+		AccountFanoutHours:    intPtr(2),
+		RoundTripCount:        intPtr(8),
+		RoundTripHours:        intPtr(2),
 		LargeTransferMultiple: floatPtr(15),
 		LargeTransferMinimum:  floatPtr(2000),
 		LargeTransferMinOps:   intPtr(15),

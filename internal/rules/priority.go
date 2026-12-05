@@ -23,11 +23,11 @@ func NewPriorityConfig() *PriorityConfig {
 	return &PriorityConfig{
 		priorities: make(map[string]Priority),
 		defaults: map[string]int{
-			"dusting":          10, // Highest - indicates active attacks
-			"account_fanout":   9,  // High - mass account creation
-			"payment_burst":    7,  // Medium-high
-			"large_transfer":   6,  // Medium
-			"round_trip":       4,  // Low - bidirectional is suspicious but weak
+			"dusting":        10, // Highest - indicates active attacks
+			"account_fanout": 9,  // High - mass account creation
+			"payment_burst":  7,  // Medium-high
+			"large_transfer": 6,  // Medium
+			"round_trip":     4,  // Low - bidirectional is suspicious but weak
 		},
 	}
 }

@@ -4,20 +4,20 @@ import "time"
 
 // Operation represents a Stellar operation from Horizon.
 type Operation struct {
-	ID                   string    `json:"id"`
-	Type                 string    `json:"type"`
-	CreatedAt            time.Time `json:"created_at"`
-	TransactionHash      string    `json:"transaction_hash"`
-	TransactionSuccessful bool    `json:"transaction_successful"`
-	SourceAccount        string    `json:"source_account"`
+	ID                    string    `json:"id"`
+	Type                  string    `json:"type"`
+	CreatedAt             time.Time `json:"created_at"`
+	TransactionHash       string    `json:"transaction_hash"`
+	TransactionSuccessful bool      `json:"transaction_successful"`
+	SourceAccount         string    `json:"source_account"`
 
 	// Payment fields
-	From       string `json:"from"`
-	To         string `json:"to"`
-	AssetType  string `json:"asset_type"`
-	AssetCode  string `json:"asset_code"`
+	From        string `json:"from"`
+	To          string `json:"to"`
+	AssetType   string `json:"asset_type"`
+	AssetCode   string `json:"asset_code"`
 	AssetIssuer string `json:"asset_issuer"`
-	Amount     string `json:"amount"`
+	Amount      string `json:"amount"`
 
 	// CreateAccount fields
 	Funder          string `json:"funder"`

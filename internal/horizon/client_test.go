@@ -24,13 +24,13 @@ func TestFetchOperationsPagination(t *testing.T) {
 	page1.Embedded.Records = make([]Operation, 200)
 	for i := 0; i < 200; i++ {
 		page1.Embedded.Records[i] = Operation{
-			ID:                   "op1_" + string(rune(i)),
-			Type:                 "payment",
-			CreatedAt:            time.Now().Add(time.Duration(i) * time.Minute),
-			TransactionHash:      "hash1",
+			ID:                    "op1_" + string(rune(i)),
+			Type:                  "payment",
+			CreatedAt:             time.Now().Add(time.Duration(i) * time.Minute),
+			TransactionHash:       "hash1",
 			TransactionSuccessful: true,
-			SourceAccount:        "GABC1234567890",
-			Amount:               "100",
+			SourceAccount:         "GABC1234567890",
+			Amount:                "100",
 		}
 	}
 
@@ -39,13 +39,13 @@ func TestFetchOperationsPagination(t *testing.T) {
 	page2.Embedded.Records = make([]Operation, 200)
 	for i := 0; i < 200; i++ {
 		page2.Embedded.Records[i] = Operation{
-			ID:                   "op2_" + string(rune(i)),
-			Type:                 "payment",
-			CreatedAt:            time.Now().Add(time.Duration(200+i) * time.Minute),
-			TransactionHash:      "hash2",
+			ID:                    "op2_" + string(rune(i)),
+			Type:                  "payment",
+			CreatedAt:             time.Now().Add(time.Duration(200+i) * time.Minute),
+			TransactionHash:       "hash2",
 			TransactionSuccessful: true,
-			SourceAccount:        "GABC1234567890",
-			Amount:               "100",
+			SourceAccount:         "GABC1234567890",
+			Amount:                "100",
 		}
 	}
 
@@ -54,13 +54,13 @@ func TestFetchOperationsPagination(t *testing.T) {
 	page3.Embedded.Records = make([]Operation, 100)
 	for i := 0; i < 100; i++ {
 		page3.Embedded.Records[i] = Operation{
-			ID:                   "op3_" + string(rune(i)),
-			Type:                 "payment",
-			CreatedAt:            time.Now().Add(time.Duration(400+i) * time.Minute),
-			TransactionHash:      "hash3",
+			ID:                    "op3_" + string(rune(i)),
+			Type:                  "payment",
+			CreatedAt:             time.Now().Add(time.Duration(400+i) * time.Minute),
+			TransactionHash:       "hash3",
 			TransactionSuccessful: true,
-			SourceAccount:        "GABC1234567890",
-			Amount:               "100",
+			SourceAccount:         "GABC1234567890",
+			Amount:                "100",
 		}
 	}
 
@@ -149,13 +149,13 @@ func TestFetchOperations500Retry(t *testing.T) {
 		resp := OperationsResponse{}
 		resp.Embedded.Records = []Operation{
 			{
-				ID:                   "op1",
-				Type:                 "payment",
-				CreatedAt:            time.Now(),
-				TransactionHash:      "hash1",
+				ID:                    "op1",
+				Type:                  "payment",
+				CreatedAt:             time.Now(),
+				TransactionHash:       "hash1",
 				TransactionSuccessful: true,
-				SourceAccount:        "GABC1234567890",
-				Amount:               "100",
+				SourceAccount:         "GABC1234567890",
+				Amount:                "100",
 			},
 		}
 		w.Header().Set("Content-Type", "application/json")
@@ -222,12 +222,12 @@ func TestFetchOperationsIncludeFailed(t *testing.T) {
 		resp := OperationsResponse{}
 		resp.Embedded.Records = []Operation{
 			{
-				ID:                   "op1",
-				Type:                 "payment",
-				CreatedAt:            time.Now(),
-				TransactionHash:      "hash1",
+				ID:                    "op1",
+				Type:                  "payment",
+				CreatedAt:             time.Now(),
+				TransactionHash:       "hash1",
 				TransactionSuccessful: false,
-				SourceAccount:        "GABC1234567890",
+				SourceAccount:         "GABC1234567890",
 			},
 		}
 		w.Header().Set("Content-Type", "application/json")
@@ -255,12 +255,12 @@ func TestFetchOperationsMaxOps(t *testing.T) {
 		resp.Embedded.Records = make([]Operation, 200)
 		for i := 0; i < 200; i++ {
 			resp.Embedded.Records[i] = Operation{
-				ID:                   "op" + string(rune(i)),
-				Type:                 "payment",
-				CreatedAt:            time.Now(),
-				TransactionHash:      "hash1",
+				ID:                    "op" + string(rune(i)),
+				Type:                  "payment",
+				CreatedAt:             time.Now(),
+				TransactionHash:       "hash1",
 				TransactionSuccessful: true,
-				SourceAccount:        "GABC1234567890",
+				SourceAccount:         "GABC1234567890",
 			}
 		}
 		resp.Links.Next.Href = "/next"

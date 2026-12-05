@@ -10,15 +10,15 @@ import (
 
 // Config holds all application configuration loaded from environment variables.
 type Config struct {
-	Addr               string
-	HorizonTestnetURL  string
-	HorizonMainnetURL  string
-	AllowMainnet       bool
-	CORSOrigins        []string
-	MaxOps             int
-	HTTPTimeout        time.Duration
-	CacheTTL           time.Duration
-	RateLimitRPS       int
+	Addr              string
+	HorizonTestnetURL string
+	HorizonMainnetURL string
+	AllowMainnet      bool
+	CORSOrigins       []string
+	MaxOps            int
+	HTTPTimeout       time.Duration
+	CacheTTL          time.Duration
+	RateLimitRPS      int
 }
 
 // Load reads configuration from environment variables and returns a validated Config.

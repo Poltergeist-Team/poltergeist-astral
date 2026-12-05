@@ -18,25 +18,25 @@ import (
 
 // BatchResult holds the result for a single account analysis
 type BatchResult struct {
-	Account   string        `json:"account"`
-	Network   string        `json:"network"`
-	Status    string        `json:"status"` // "success", "error"
-	Error     string        `json:"error,omitempty"`
-	Risk      int           `json:"risk,omitempty"`
-	Findings  int           `json:"findings,omitempty"`
-	Duration  float64       `json:"duration_ms,omitempty"`
-	Timestamp time.Time     `json:"timestamp"`
+	Account   string    `json:"account"`
+	Network   string    `json:"network"`
+	Status    string    `json:"status"` // "success", "error"
+	Error     string    `json:"error,omitempty"`
+	Risk      int       `json:"risk,omitempty"`
+	Findings  int       `json:"findings,omitempty"`
+	Duration  float64   `json:"duration_ms,omitempty"`
+	Timestamp time.Time `json:"timestamp"`
 }
 
 // BatchAnalysisResults holds all results
 type BatchAnalysisResults struct {
-	Total      int            `json:"total"`
-	Success    int            `json:"success"`
-	Failed     int            `json:"failed"`
-	Results    []BatchResult  `json:"results"`
-	StartTime  time.Time      `json:"start_time"`
-	EndTime    time.Time      `json:"end_time"`
-	Duration   float64        `json:"duration_seconds"`
+	Total     int           `json:"total"`
+	Success   int           `json:"success"`
+	Failed    int           `json:"failed"`
+	Results   []BatchResult `json:"results"`
+	StartTime time.Time     `json:"start_time"`
+	EndTime   time.Time     `json:"end_time"`
+	Duration  float64       `json:"duration_seconds"`
 }
 
 // cmdBatch analyzes multiple accounts from a file or stdin
@@ -64,7 +64,7 @@ func cmdBatch(logger *slog.Logger) {
 			}
 		case "--max-ops":
 			if i+1 < len(os.Args) {
-				fmt.Sscanf(os.Args[i+1], "%d", &maxOps)
+				_, _ = fmt.Sscanf(os.Args[i+1], "%d", &maxOps)
 				i++
 			}
 		case "--allow-mainnet":
@@ -249,5 +249,5 @@ func writeResultsToStdout(results *BatchAnalysisResults) {
 		fmt.Printf("Error: failed to marshal results: %v\n", err)
 		return
 	}
-	fmt.Println(string(data))
+	_, _ = fmt.Println(string(data))
 }

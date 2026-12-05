@@ -63,7 +63,7 @@ func Normalize(ops []horizon.Operation) []Event {
 				TxHash: op.TransactionHash,
 			})
 
-		// Other types are ignored (not counted in events)
+			// Other types are ignored (not counted in events)
 		}
 	}
 

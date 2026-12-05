@@ -23,16 +23,21 @@ import (
 	"github.com/poltergeist-astral/poltergeist-astral/internal/stellar"
 )
 
+// contextKey is the type for context values to avoid string-based keys.
+type contextKey string
+
+const requestIDKey contextKey = "request_id"
+
 // Server wraps the HTTP server and configuration.
 type Server struct {
-	cfg       *config.Config
-	logger    *slog.Logger
-	mux       *http.ServeMux
-	srv       *http.Server
-	handler   http.Handler  // The full handler with middleware
-	analyzer  *analyzer.Analyzer
+	cfg        *config.Config
+	logger     *slog.Logger
+	mux        *http.ServeMux
+	srv        *http.Server
+	handler    http.Handler // The full handler with middleware
+	analyzer   *analyzer.Analyzer
 	demoResult *result.AnalysisResult
-	metrics   *metrics.Metrics
+	metrics    *metrics.Metrics
 
 	// Rate limiting
 	rateLimitMu    sync.RWMutex
@@ -40,7 +45,7 @@ type Server struct {
 }
 
 type rateLimitBucket struct {
-	count  int
+	count   int
 	resetAt time.Time
 }
 
@@ -144,13 +149,13 @@ func (s *Server) ListenAndServe(ctx context.Context) error {
 func (s *Server) handleHealthz(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+	_ = json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
 }
 
 func (s *Server) handleMetrics(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/plain; version=0.0.4")
 	w.WriteHeader(http.StatusOK)
-	w.Write([]byte(s.metrics.GetPrometheusMetrics()))
+	_, _ = w.Write([]byte(s.metrics.GetPrometheusMetrics()))
 }
 
 func (s *Server) handleAnalyze(w http.ResponseWriter, r *http.Request) {
@@ -159,7 +164,7 @@ func (s *Server) handleAnalyze(w http.ResponseWriter, r *http.Request) {
 	if !s.checkRateLimit(ip) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusTooManyRequests)
-		json.NewEncoder(w).Encode(map[string]string{"detail": "Rate limit exceeded"})
+		_ = json.NewEncoder(w).Encode(map[string]string{"detail": "Rate limit exceeded"})
 		return
 	}
 
@@ -175,7 +180,7 @@ func (s *Server) handleAnalyze(w http.ResponseWriter, r *http.Request) {
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusUnprocessableEntity)
-		json.NewEncoder(w).Encode(map[string]string{"detail": "Invalid request body"})
+		_ = json.NewEncoder(w).Encode(map[string]string{"detail": "Invalid request body"})
 		return
 	}
 
@@ -185,12 +190,12 @@ func (s *Server) handleAnalyze(w http.ResponseWriter, r *http.Request) {
 			// Don't echo the secret
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusUnprocessableEntity)
-			json.NewEncoder(w).Encode(map[string]string{"detail": err.Error()})
+			_ = json.NewEncoder(w).Encode(map[string]string{"detail": err.Error()})
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusUnprocessableEntity)
-		json.NewEncoder(w).Encode(map[string]string{"detail": err.Error()})
+		_ = json.NewEncoder(w).Encode(map[string]string{"detail": err.Error()})
 		return
 	}
 
@@ -198,7 +203,7 @@ func (s *Server) handleAnalyze(w http.ResponseWriter, r *http.Request) {
 	if req.Network != "testnet" && req.Network != "mainnet" {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusUnprocessableEntity)
-		json.NewEncoder(w).Encode(map[string]string{"detail": "Network must be 'testnet' or 'mainnet'"})
+		_ = json.NewEncoder(w).Encode(map[string]string{"detail": "Network must be 'testnet' or 'mainnet'"})
 		return
 	}
 
@@ -206,7 +211,7 @@ func (s *Server) handleAnalyze(w http.ResponseWriter, r *http.Request) {
 	if req.Network == "mainnet" && !s.cfg.AllowMainnet {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusForbidden)
-		json.NewEncoder(w).Encode(map[string]string{"detail": "Mainnet is not enabled on this server"})
+		_ = json.NewEncoder(w).Encode(map[string]string{"detail": "Mainnet is not enabled on this server"})
 		return
 	}
 
@@ -221,35 +226,35 @@ func (s *Server) handleAnalyze(w http.ResponseWriter, r *http.Request) {
 			case horizon.ErrTypeNotFound:
 				w.Header().Set("Content-Type", "application/json")
 				w.WriteHeader(http.StatusNotFound)
-				json.NewEncoder(w).Encode(map[string]string{"detail": "That account was not found on this network."})
+				_ = json.NewEncoder(w).Encode(map[string]string{"detail": "That account was not found on this network."})
 				return
 			case horizon.ErrTypeRateLimited:
 				w.Header().Set("Content-Type", "application/json")
 				w.WriteHeader(http.StatusTooManyRequests)
-				json.NewEncoder(w).Encode(map[string]string{"detail": "Horizon is rate limiting. Try again later."})
+				_ = json.NewEncoder(w).Encode(map[string]string{"detail": "Horizon is rate limiting. Try again later."})
 				return
 			case horizon.ErrTypeUpstream:
 				w.Header().Set("Content-Type", "application/json")
 				w.WriteHeader(http.StatusBadGateway)
-				json.NewEncoder(w).Encode(map[string]string{"detail": "Stellar network data is temporarily unavailable. Try again."})
+				_ = json.NewEncoder(w).Encode(map[string]string{"detail": "Stellar network data is temporarily unavailable. Try again."})
 				return
 			}
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusInternalServerError)
-		json.NewEncoder(w).Encode(map[string]string{"detail": "Internal server error"})
+		_ = json.NewEncoder(w).Encode(map[string]string{"detail": "Internal server error"})
 		return
 	}
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(res)
+	_ = json.NewEncoder(w).Encode(res)
 }
 
 func (s *Server) handleDemoResult(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(s.demoResult)
+	_ = json.NewEncoder(w).Encode(s.demoResult)
 }
 
 func (s *Server) checkRateLimit(ip string) bool {
@@ -304,7 +309,7 @@ func requestIDMiddleware(next http.Handler) http.Handler {
 		if requestID == "" {
 			requestID = fmt.Sprintf("%d", time.Now().UnixNano())
 		}
-		ctx := context.WithValue(r.Context(), "request_id", requestID)
+		ctx := context.WithValue(r.Context(), requestIDKey, requestID)
 		w.Header().Set("X-Request-ID", requestID)
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
@@ -313,7 +318,7 @@ func requestIDMiddleware(next http.Handler) http.Handler {
 func loggingMiddleware(logger *slog.Logger, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()
-		requestID, ok := r.Context().Value("request_id").(string)
+		requestID, ok := r.Context().Value(requestIDKey).(string)
 		if !ok {
 			requestID = "unknown"
 		}
@@ -380,7 +385,7 @@ func panicRecoveryMiddleware(logger *slog.Logger, next http.Handler) http.Handle
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		defer func() {
 			if err := recover(); err != nil {
-				requestID, ok := r.Context().Value("request_id").(string)
+				requestID, ok := r.Context().Value(requestIDKey).(string)
 				if !ok {
 					requestID = "unknown"
 				}
@@ -390,7 +395,7 @@ func panicRecoveryMiddleware(logger *slog.Logger, next http.Handler) http.Handle
 				)
 				w.Header().Set("Content-Type", "application/json")
 				w.WriteHeader(http.StatusInternalServerError)
-				json.NewEncoder(w).Encode(map[string]string{"detail": "internal server error"})
+				_ = json.NewEncoder(w).Encode(map[string]string{"detail": "internal server error"})
 			}
 		}()
 		next.ServeHTTP(w, r)
@@ -406,7 +411,7 @@ func bodyLimitMiddleware(limit int64, next http.Handler) http.Handler {
 		if r.ContentLength > limit {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusRequestEntityTooLarge)
-			json.NewEncoder(w).Encode(map[string]string{"detail": "request body too large"})
+			_ = json.NewEncoder(w).Encode(map[string]string{"detail": "request body too large"})
 			return
 		}
 

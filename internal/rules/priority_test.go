@@ -99,17 +99,17 @@ func TestSortByPriority(t *testing.T) {
 	now := time.Now()
 	matches := []Match{
 		{
-			Rule:     "round_trip",      // priority 4
+			Rule:     "round_trip", // priority 4
 			Severity: SeverityLow,
 			Start:    now,
 		},
 		{
-			Rule:     "dusting",         // priority 10
+			Rule:     "dusting", // priority 10
 			Severity: SeverityHigh,
 			Start:    now.Add(time.Minute),
 		},
 		{
-			Rule:     "payment_burst",   // priority 7
+			Rule:     "payment_burst", // priority 7
 			Severity: SeverityMedium,
 			Start:    now.Add(2 * time.Minute),
 		},

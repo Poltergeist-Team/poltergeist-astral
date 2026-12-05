@@ -12,13 +12,13 @@ import (
 
 // Builder builds an AnalysisResult from events and matches
 type Builder struct {
-	account       string
-	network       string
-	scannedOps    int
-	truncated     bool
-	events        []normalize.Event
-	matches       []rules.Match
-	generatedAt   time.Time
+	account     string
+	network     string
+	scannedOps  int
+	truncated   bool
+	events      []normalize.Event
+	matches     []rules.Match
+	generatedAt time.Time
 }
 
 // NewBuilder creates a new result builder
@@ -69,7 +69,7 @@ func (b *Builder) Build(scenario string) *AnalysisResult {
 
 // buildFindings creates Finding objects from matches
 func (b *Builder) buildFindings() []Finding {
-	findings := make([]Finding, 0)  // Initialize as empty array, not nil
+	findings := make([]Finding, 0) // Initialize as empty array, not nil
 
 	for i, match := range b.matches {
 		finding := Finding{
@@ -158,7 +158,7 @@ func (b *Builder) buildSummary(findings []Finding) Summary {
 	summary := Summary{
 		TotalEvents:   len(b.events),
 		FlaggedEvents: 0,
-		UniqueIPs:      0,
+		UniqueIPs:     0,
 		Severity: SeverityCounts{
 			High:   0,
 			Medium: 0,
@@ -358,7 +358,7 @@ func (b *Builder) buildGraph(findings []Finding) Graph {
 
 // buildTimeline constructs the timeline
 func (b *Builder) buildTimeline(findings []Finding) []TimelineEntry {
-	timeline := make([]TimelineEntry, 0)  // Initialize as empty array
+	timeline := make([]TimelineEntry, 0) // Initialize as empty array
 
 	// Add flagged node first appearances
 	flaggedNodes := make(map[string]time.Time)
@@ -380,8 +380,8 @@ func (b *Builder) buildTimeline(findings []Finding) []TimelineEntry {
 	for _, finding := range findings {
 		startTime := finding.TimeRange[0]
 		timeline = append(timeline, TimelineEntry{
-			T:        startTime,
-			IP:       strings.Join(finding.IPs, ","),
+			T:         startTime,
+			IP:        strings.Join(finding.IPs, ","),
 			FindingID: finding.ID,
 		})
 	}
@@ -399,7 +399,7 @@ func (b *Builder) buildTimeline(findings []Finding) []TimelineEntry {
 // buildActivity constructs activity buckets
 func (b *Builder) buildActivity(findings []Finding) []ActivityBucket {
 	if len(b.events) == 0 {
-		return make([]ActivityBucket, 0)  // Return empty array instead of nil
+		return make([]ActivityBucket, 0) // Return empty array instead of nil
 	}
 
 	startTime := b.events[0].Time

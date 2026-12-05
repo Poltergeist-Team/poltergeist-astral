@@ -12,9 +12,9 @@ func TestPaymentBurst(t *testing.T) {
 	rule := NewPaymentBurst(cfg)
 
 	tests := []struct {
-		name        string
-		events      []normalize.Event
-		wantMatches int
+		name         string
+		events       []normalize.Event
+		wantMatches  int
 		wantObserved float64
 	}{
 		{
@@ -23,15 +23,15 @@ func TestPaymentBurst(t *testing.T) {
 			wantMatches: 0,
 		},
 		{
-			name:        "exactly at threshold",
-			events:      genPayments(30, "GA", "GB", time.Now(), 5*time.Second),
-			wantMatches: 1,
+			name:         "exactly at threshold",
+			events:       genPayments(30, "GA", "GB", time.Now(), 5*time.Second),
+			wantMatches:  1,
 			wantObserved: 30,
 		},
 		{
-			name:        "above threshold",
-			events:      genPayments(50, "GA", "GB", time.Now(), 5*time.Second),
-			wantMatches: 1,
+			name:         "above threshold",
+			events:       genPayments(50, "GA", "GB", time.Now(), 5*time.Second),
+			wantMatches:  1,
 			wantObserved: 50,
 		},
 		{
@@ -182,8 +182,8 @@ func TestLargeTransfer(t *testing.T) {
 		wantMatches int
 	}{
 		{
-			name: "normal transfers",
-			events: genPaymentsWithAmount("GA", "GB", "100", 15, now),
+			name:        "normal transfers",
+			events:      genPaymentsWithAmount("GA", "GB", "100", 15, now),
 			wantMatches: 0,
 		},
 		{

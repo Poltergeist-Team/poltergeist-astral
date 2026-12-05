@@ -138,7 +138,11 @@ func cmdAnalyze(logger *slog.Logger) {
 
 	// Output
 	if *format == "json" {
-		data, _ := json.MarshalIndent(result, "", "  ")
+		data, err := json.MarshalIndent(result, "", "  ")
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "marshal error: %v\n", err)
+			os.Exit(1)
+		}
 		fmt.Println(string(data))
 	} else if *format == "summary" {
 		printSummary(result)
@@ -157,7 +161,9 @@ func printSummary(res interface{}) {
 	}
 
 	w := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
-	defer w.Flush()
+	defer func() {
+		_ = w.Flush()
+	}()
 
 	// Header
 	fmt.Fprintf(w, "ACCOUNT ANALYSIS SUMMARY\n")

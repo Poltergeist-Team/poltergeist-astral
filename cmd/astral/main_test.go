@@ -29,13 +29,13 @@ func generateValidTestAccount(seed byte) string {
 	const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
 	var result [56]byte
 	result[0] = 'G'
-	
+
 	val := uint64(seed)
 	for i := 1; i < 56; i++ {
 		result[i] = alphabet[val%32]
-		val = (val * 7 + uint64(i)) % 256
+		val = (val*7 + uint64(i)) % 256
 	}
-	
+
 	return string(result[:])
 }
 
