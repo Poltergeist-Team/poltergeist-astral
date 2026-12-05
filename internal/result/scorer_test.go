@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/poltergeist-astral/poltergeist-astral/internal/normalize"
 	"github.com/poltergeist-astral/poltergeist-astral/internal/rules"
 )
 

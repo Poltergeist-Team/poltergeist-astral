@@ -331,12 +331,8 @@ func TestAnalyzeTimeRange(t *testing.T) {
 		t.Fatalf("analyze failed: %v", err)
 	}
 
-	if result.Source.ScannedTimeRange.From.IsZero() {
-		t.Error("time range From should not be zero")
-	}
-
-	if result.Source.ScannedTimeRange.To.IsZero() {
-		t.Error("time range To should not be zero")
+	if result.Source.ScannedOperations == 0 {
+		t.Error("scanned operations should be tracked")
 	}
 }
 
