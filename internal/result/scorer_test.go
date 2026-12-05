@@ -56,9 +56,9 @@ func TestCalculateScoreMultipleFindings(t *testing.T) {
 // TestCalculateScoreCap tests that score is capped at 100
 func TestCalculateScoreCap(t *testing.T) {
 	scorer := NewRiskScorer()
-	findings := make([]Match, 10)
+	findings := make([]rules.Match, 10)
 	for i := 0; i < 10; i++ {
-		findings[i] = Match{Rule: "test", Severity: "high"} // 30 each = 300 total
+		findings[i] = rules.Match{Rule: "test", Severity: "high"} // 30 each = 300 total
 	}
 
 	score := scorer.CalculateScore(findings)
@@ -226,11 +226,11 @@ func createTestFinding(rule, severity string) rules.Match {
 	now := time.Now().UTC()
 	return rules.Match{
 		Rule:      rule,
-		Severity:  severity,
+		Severity:  rules.Severity(severity),
 		Accounts:  []string{"GABC1234567890"},
 		Start:     now,
 		End:       now,
-		Events:    []interface{}{},
+		Events:    []normalize.Event{},
 		Reason:    "test",
 		Observed:  1,
 		Threshold: 10,

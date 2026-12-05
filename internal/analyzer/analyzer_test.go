@@ -182,7 +182,9 @@ func TestAnalyzeCachingBehavior(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		callCount++
 		resp := horizon.OperationsResponse{
-			Embedded: horizon.Embedded{
+			Embedded: struct {
+				Records []horizon.Operation `json:"records"`
+			}{
 				Records: []horizon.Operation{
 					{
 						ID:                   "1234567890",
@@ -242,7 +244,9 @@ func TestAnalyzeRulesApplied(t *testing.T) {
 		// Extract operations from demo result
 		// For now, return minimal response
 		resp := horizon.OperationsResponse{
-			Embedded: horizon.Embedded{
+			Embedded: struct {
+				Records []horizon.Operation `json:"records"`
+			}{
 				Records: []horizon.Operation{},
 			},
 		}
@@ -280,7 +284,9 @@ func TestAnalyzeTimeRange(t *testing.T) {
 
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		resp := horizon.OperationsResponse{
-			Embedded: horizon.Embedded{
+			Embedded: struct {
+				Records []horizon.Operation `json:"records"`
+			}{
 				Records: []horizon.Operation{
 					{
 						ID:                   "1",
@@ -343,7 +349,9 @@ func TestAnalyzeMaxOpsRespected(t *testing.T) {
 		}
 
 		resp := horizon.OperationsResponse{
-			Embedded: horizon.Embedded{
+			Embedded: struct {
+				Records []horizon.Operation `json:"records"`
+			}{
 				Records: []horizon.Operation{},
 			},
 		}
