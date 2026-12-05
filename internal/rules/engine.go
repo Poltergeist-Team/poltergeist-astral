@@ -56,6 +56,7 @@ func NewPaymentBurst(cfg Config) *PaymentBurst {
 
 func (r *PaymentBurst) ID() string { return "payment_burst" }
 
+// Evaluate evaluates the payment burst rule for the given events.
 func (r *PaymentBurst) Evaluate(events []normalize.Event) []Match {
 	var matches []Match
 
@@ -122,12 +123,15 @@ type Dusting struct {
 	config Config
 }
 
+// NewDusting creates a new dusting detection rule.
 func NewDusting(cfg Config) *Dusting {
 	return &Dusting{config: cfg}
 }
 
+// ID returns the unique identifier for the dusting rule.
 func (r *Dusting) ID() string { return "dusting" }
 
+// Evaluate evaluates the dusting rule for the given events.
 func (r *Dusting) Evaluate(events []normalize.Event) []Match {
 	var matches []Match
 
@@ -187,6 +191,7 @@ type AccountFanout struct {
 	config Config
 }
 
+// NewAccountFanout creates a new account fanout detection rule.
 func NewAccountFanout(cfg Config) *AccountFanout {
 	return &AccountFanout{config: cfg}
 }
