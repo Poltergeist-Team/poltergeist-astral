@@ -60,7 +60,9 @@ func TestGetRulesConfig(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GET /rules/config failed: %v", err)
 	}
-	defer resp.Body.Close()
+	defer func() {
+		_ = resp.Body.Close()
+	}()
 
 	if resp.StatusCode != http.StatusOK {
 		t.Errorf("expected status %d, got %d", http.StatusOK, resp.StatusCode)
@@ -304,7 +306,9 @@ func TestPutRulesConfigInvalidJSON(t *testing.T) {
 	if err != nil {
 		t.Fatalf("PUT /rules/config failed: %v", err)
 	}
-	defer httpResp.Body.Close()
+	defer func() {
+		_ = httpResp.Body.Close()
+	}()
 
 	if httpResp.StatusCode != http.StatusBadRequest {
 		t.Errorf("expected status %d, got %d", http.StatusBadRequest, httpResp.StatusCode)

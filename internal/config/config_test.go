@@ -15,10 +15,10 @@ func TestLoad(t *testing.T) {
 	os.Clearenv()
 
 	// Set specific values
-	os.Setenv("ASTRAL_ADDR", ":9000")
-	os.Setenv("ASTRAL_MAX_OPS", "500")
-	os.Setenv("ASTRAL_ALLOW_MAINNET", "true")
-	os.Setenv("ASTRAL_CORS_ORIGINS", "http://localhost:3000,http://example.com")
+	_ = os.Setenv("ASTRAL_ADDR", ":9000")
+	_ = os.Setenv("ASTRAL_MAX_OPS", "500")
+	_ = os.Setenv("ASTRAL_ALLOW_MAINNET", "true")
+	_ = os.Setenv("ASTRAL_CORS_ORIGINS", "http://localhost:3000,http://example.com")
 
 	cfg, err := Load()
 	if err != nil {
@@ -54,7 +54,7 @@ func TestLoad(t *testing.T) {
 		if i := len(env); i > 0 {
 			parts := strings.SplitN(env, "=", 2)
 			if len(parts) == 2 {
-				os.Setenv(parts[0], parts[1])
+				_ = os.Setenv(parts[0], parts[1])
 			}
 		}
 	}

@@ -435,7 +435,7 @@ func BenchmarkAnalyze(b *testing.B) {
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-		analyzer.Analyze(ctx, "testnet", account, 1000)
+		_, _ = analyzer.Analyze(ctx, "testnet", account, 1000)
 		cancel()
 	}
 }

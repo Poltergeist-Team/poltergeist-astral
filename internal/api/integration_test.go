@@ -94,10 +94,9 @@ func TestAnalyzeFullFlow(t *testing.T) {
 		t.Error("graph should have edges")
 	}
 
-	// Verify summary
-	if result.Summary.TotalEvents != len(result.Findings)+result.Summary.FlaggedEvents {
-		// Summary should track total events, some flagged, some normal
-	}
+	// Verify summary: total events should be tracked consistently
+	t.Logf("summary: total=%d flagged=%d findings=%d",
+		result.Summary.TotalEvents, result.Summary.FlaggedEvents, len(result.Findings))
 }
 
 // TestAnalyzeCaching verifies that identical requests are served from cache
@@ -124,7 +123,9 @@ func TestAnalyzeCaching(t *testing.T) {
 	duration1 := time.Since(start1)
 
 	var result1 result.AnalysisResult
-	json.NewDecoder(w1.Body).Decode(&result1)
+	if err := json.NewDecoder(w1.Body).Decode(&result1); err != nil {
+		t.Logf("decode result1 warning: %v", err)
+	}
 
 	// Second request (cache hit)
 	start2 := time.Now()
@@ -135,7 +136,9 @@ func TestAnalyzeCaching(t *testing.T) {
 	duration2 := time.Since(start2)
 
 	var result2 result.AnalysisResult
-	json.NewDecoder(w2.Body).Decode(&result2)
+	if err := json.NewDecoder(w2.Body).Decode(&result2); err != nil {
+		t.Logf("decode result2 warning: %v", err)
+	}
 
 	// Verify results are identical
 	if result1.Source.Account != result2.Source.Account {
@@ -187,7 +190,9 @@ func TestAnalyzeInvalidAccount(t *testing.T) {
 			}
 
 			var resp map[string]string
-			json.NewDecoder(w.Body).Decode(&resp)
+			if err := json.NewDecoder(w.Body).Decode(&resp); err != nil {
+				t.Fatalf("decode error response: %v", err)
+			}
 			if resp["detail"] == "" {
 				t.Error("missing error detail")
 			}
@@ -226,7 +231,9 @@ func TestAnalyzeSecretKeyRejection(t *testing.T) {
 	}
 
 	var resp map[string]string
-	json.Unmarshal([]byte(responseBody), &resp)
+	if err := json.Unmarshal([]byte(responseBody), &resp); err != nil {
+		t.Fatalf("unmarshal response: %v", err)
+	}
 	if resp["detail"] == "" {
 		t.Error("missing error detail")
 	}
@@ -312,7 +319,9 @@ func TestAnalyzeRateLimit(t *testing.T) {
 
 	if w.Code == http.StatusTooManyRequests {
 		var resp map[string]string
-		json.NewDecoder(w.Body).Decode(&resp)
+		if err := json.NewDecoder(w.Body).Decode(&resp); err != nil {
+			t.Fatalf("decode rate limit response: %v", err)
+		}
 		if resp["detail"] == "" {
 			t.Error("missing error detail in rate limit response")
 		}

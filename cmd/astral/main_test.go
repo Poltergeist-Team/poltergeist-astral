@@ -116,11 +116,11 @@ func TestCLIVersionCommand(t *testing.T) {
 
 	os.Args = oldArgs
 	os.Stdout = stdout
-	w.Close()
+	_ = w.Close()
 
 	// Read output
 	var buf bytes.Buffer
-	io.Copy(&buf, r)
+	_, _ = io.Copy(&buf, r)
 	output := buf.String()
 
 	if output == "" {

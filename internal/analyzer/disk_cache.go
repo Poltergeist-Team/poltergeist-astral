@@ -170,7 +170,8 @@ func (dc *DiskCache) CleanExpired() error {
 
 			if now.Sub(info.ModTime()) > dc.ttl {
 				path := filepath.Join(dc.cacheDir, entry.Name())
-				os.Remove(path)
+				// Ignore remove errors; expired files will be retried on next cleanup
+				_ = os.Remove(path)
 			}
 		}
 	}

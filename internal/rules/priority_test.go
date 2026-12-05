@@ -58,7 +58,9 @@ func TestIsEnabled(t *testing.T) {
 	}
 
 	// Set a rule as disabled
-	pc.SetPriority("dusting", 10, false)
+	if err := pc.SetPriority("dusting", 10, false); err != nil {
+		t.Fatalf("SetPriority failed: %v", err)
+	}
 	if pc.IsEnabled("dusting") {
 		t.Error("dusting should be disabled after SetPriority")
 	}
@@ -68,7 +70,9 @@ func TestGetAll(t *testing.T) {
 	pc := NewPriorityConfig()
 
 	// Set custom priority
-	pc.SetPriority("custom_rule", 5, true)
+	if err := pc.SetPriority("custom_rule", 5, true); err != nil {
+		t.Fatalf("SetPriority failed: %v", err)
+	}
 
 	all := pc.GetAll()
 
@@ -130,8 +134,12 @@ func TestSortByPrioritySamePriorityDifferentSeverity(t *testing.T) {
 	pc := NewPriorityConfig()
 
 	// Set same priority for two rules
-	pc.SetPriority("rule_a", 5, true)
-	pc.SetPriority("rule_b", 5, true)
+	if err := pc.SetPriority("rule_a", 5, true); err != nil {
+		t.Fatalf("SetPriority rule_a failed: %v", err)
+	}
+	if err := pc.SetPriority("rule_b", 5, true); err != nil {
+		t.Fatalf("SetPriority rule_b failed: %v", err)
+	}
 
 	now := time.Now()
 	matches := []Match{
@@ -153,8 +161,12 @@ func TestSortByPrioritySamePriorityDifferentSeverity(t *testing.T) {
 func TestSortByPrioritySamePrioritySameSeverityDifferentTime(t *testing.T) {
 	pc := NewPriorityConfig()
 
-	pc.SetPriority("rule_a", 5, true)
-	pc.SetPriority("rule_b", 5, true)
+	if err := pc.SetPriority("rule_a", 5, true); err != nil {
+		t.Fatalf("SetPriority rule_a failed: %v", err)
+	}
+	if err := pc.SetPriority("rule_b", 5, true); err != nil {
+		t.Fatalf("SetPriority rule_b failed: %v", err)
+	}
 
 	now := time.Now()
 	later := now.Add(time.Hour)
@@ -179,8 +191,12 @@ func TestFilterByPriority(t *testing.T) {
 	pc := NewPriorityConfig()
 
 	// Disable dusting and round_trip
-	pc.SetPriority("dusting", 10, false)
-	pc.SetPriority("round_trip", 4, false)
+	if err := pc.SetPriority("dusting", 10, false); err != nil {
+		t.Fatalf("SetPriority dusting failed: %v", err)
+	}
+	if err := pc.SetPriority("round_trip", 4, false); err != nil {
+		t.Fatalf("SetPriority round_trip failed: %v", err)
+	}
 
 	now := time.Now()
 	matches := []Match{
@@ -228,8 +244,12 @@ func TestPriorityConfigEmpty(t *testing.T) {
 func TestPriorityConfigPersistence(t *testing.T) {
 	pc := NewPriorityConfig()
 
-	pc.SetPriority("test_rule", 8, true)
-	pc.SetPriority("test_rule", 3, false)
+	if err := pc.SetPriority("test_rule", 8, true); err != nil {
+		t.Fatalf("SetPriority failed: %v", err)
+	}
+	if err := pc.SetPriority("test_rule", 3, false); err != nil {
+		t.Fatalf("SetPriority update failed: %v", err)
+	}
 
 	prio := pc.GetPriority("test_rule")
 	if prio.Priority != 3 {

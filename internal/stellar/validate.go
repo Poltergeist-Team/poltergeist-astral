@@ -48,14 +48,6 @@ func ValidateAccount(s string) error {
 	return nil
 }
 
-// validateStrkey validates a Stellar strkey with CRC16-XModem checksum.
-// This is kept for reference but not currently used.
-// For full validation, consider using go-strkey or similar.
-func validateStrkey(s string) error {
-	// Placeholder for future full checksum validation
-	return nil
-}
-
 // crc16XModem calculates CRC16-XModem checksum.
 func crc16XModem(data []byte) []byte {
 	crc := uint32(0)

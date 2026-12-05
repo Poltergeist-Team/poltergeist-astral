@@ -148,7 +148,9 @@ func (s *Server) handlePutRulesConfig(w http.ResponseWriter, r *http.Request) {
 		s.writeError(w, http.StatusBadRequest, fmt.Sprintf("Invalid request: %v", err))
 		return
 	}
-	defer r.Body.Close()
+	defer func() {
+		_ = r.Body.Close()
+	}()
 
 	// Get current config and apply updates
 	currentCfg := s.analyzer.GetRulesConfig()

@@ -143,7 +143,7 @@ func (m *Metrics) GetPrometheusMetrics() string {
 			// Parse key like "POST:200"
 			method := "UNKNOWN"
 			status := "UNKNOWN"
-			fmt.Sscanf(key, "%s:%s", &method, &status)
+			_, _ = fmt.Sscanf(key, "%s:%s", &method, &status)
 			parts = append(parts, fmt.Sprintf(`method="%s"`, method))
 			parts = append(parts, fmt.Sprintf(`endpoint="%s"`, endpoint))
 			parts = append(parts, fmt.Sprintf(`status="%s"`, status))

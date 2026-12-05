@@ -30,14 +30,6 @@ func newTestLogger() *slog.Logger {
 	return slog.New(slog.NewTextHandler(io.Discard, nil))
 }
 
-// newTestServerWithMockHorizon creates a test server with a mock Horizon endpoint
-func newTestServerWithMockHorizon(horizonMockURL string) *Server {
-	cfg := newTestConfig()
-	cfg.HorizonTestnetURL = horizonMockURL
-	logger := newTestLogger()
-	return New(cfg, logger)
-}
-
 func TestHealthz(t *testing.T) {
 	cfg := newTestConfig()
 	logger := newTestLogger()

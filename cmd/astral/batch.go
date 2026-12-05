@@ -95,7 +95,9 @@ func cmdBatch(logger *slog.Logger) {
 			fmt.Printf("Error: failed to open input file: %v\n", err)
 			os.Exit(1)
 		}
-		defer file.Close()
+		defer func() {
+			_ = file.Close()
+		}()
 		inputReader = file
 	}
 

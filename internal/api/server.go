@@ -405,7 +405,9 @@ func panicRecoveryMiddleware(logger *slog.Logger, next http.Handler) http.Handle
 func bodyLimitMiddleware(limit int64, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		r.Body = http.MaxBytesReader(w, r.Body, limit)
-		defer r.Body.Close()
+		defer func() {
+			_ = r.Body.Close()
+		}()
 
 		// Try to read to trigger limit check early
 		if r.ContentLength > limit {

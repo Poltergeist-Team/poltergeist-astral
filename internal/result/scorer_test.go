@@ -2,9 +2,7 @@ package result
 
 import (
 	"testing"
-	"time"
 
-	"github.com/poltergeist-astral/poltergeist-astral/internal/normalize"
 	"github.com/poltergeist-astral/poltergeist-astral/internal/rules"
 )
 
@@ -220,20 +218,4 @@ func contains(s, substr string) bool {
 		}
 	}
 	return false
-}
-
-// Helper to create test findings
-func createTestFinding(rule, severity string) rules.Match {
-	now := time.Now().UTC()
-	return rules.Match{
-		Rule:      rule,
-		Severity:  rules.Severity(severity),
-		Accounts:  []string{"GABC1234567890"},
-		Start:     now,
-		End:       now,
-		Events:    []normalize.Event{},
-		Reason:    "test",
-		Observed:  1,
-		Threshold: 10,
-	}
 }

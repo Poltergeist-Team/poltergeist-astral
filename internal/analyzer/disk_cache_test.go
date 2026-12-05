@@ -209,7 +209,9 @@ func TestDiskCacheCleanExpired(t *testing.T) {
 
 	// Set another (non-expired) entry
 	cache2, _ := NewDiskCache(tmpDir, 1*time.Hour)
-	cache2.Set("testnet", "GA7V2", []normalize.Event{}, 0, false)
+	if err := cache2.Set("testnet", "GA7V2", []normalize.Event{}, 0, false); err != nil {
+		t.Fatalf("cache2.Set failed: %v", err)
+	}
 
 	// Clean expired
 	err = cache.CleanExpired()
@@ -315,9 +317,15 @@ func TestDiskCacheMultipleAccounts(t *testing.T) {
 	}
 
 	// Set for different accounts
-	cache.Set("testnet", "GA7V1", []normalize.Event{{Amount: "100"}}, 1, false)
-	cache.Set("testnet", "GA7V2", []normalize.Event{{Amount: "200"}}, 1, false)
-	cache.Set("mainnet", "GA7V1", []normalize.Event{{Amount: "300"}}, 1, false)
+	if err := cache.Set("testnet", "GA7V1", []normalize.Event{{Amount: "100"}}, 1, false); err != nil {
+		t.Fatalf("Set GA7V1 testnet failed: %v", err)
+	}
+	if err := cache.Set("testnet", "GA7V2", []normalize.Event{{Amount: "200"}}, 1, false); err != nil {
+		t.Fatalf("Set GA7V2 testnet failed: %v", err)
+	}
+	if err := cache.Set("mainnet", "GA7V1", []normalize.Event{{Amount: "300"}}, 1, false); err != nil {
+		t.Fatalf("Set GA7V1 mainnet failed: %v", err)
+	}
 
 	// Retrieve and verify
 	c1, _ := cache.Get("testnet", "GA7V1")
