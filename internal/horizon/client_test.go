@@ -67,13 +67,13 @@ func TestFetchOperationsPagination(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/page2" {
 			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(page2)
+			_ = json.NewEncoder(w).Encode(page2)
 		} else if r.URL.Path == "/page3" {
 			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(page3)
+			_ = json.NewEncoder(w).Encode(page3)
 		} else {
 			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(page1)
+			_ = json.NewEncoder(w).Encode(page1)
 		}
 	}))
 	defer server.Close()
@@ -143,7 +143,7 @@ func TestFetchOperations500Retry(t *testing.T) {
 		attempts++
 		if attempts < 2 {
 			w.WriteHeader(http.StatusInternalServerError)
-			w.Write([]byte(`{"detail":"error"}`))
+			_, _ = w.Write([]byte(`{"detail":"error"}`))
 			return
 		}
 		resp := OperationsResponse{}
@@ -159,7 +159,7 @@ func TestFetchOperations500Retry(t *testing.T) {
 			},
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(resp)
+		_ = json.NewEncoder(w).Encode(resp)
 	}))
 	defer server.Close()
 
@@ -181,7 +181,7 @@ func TestFetchOperationsContextCancellation(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		time.Sleep(100 * time.Millisecond)
 		w.Header().Set("Content-Type", "application/json")
-		w.Write([]byte(`{"_embedded":{"records":[]}}`))
+		_, _ = w.Write([]byte(`{"_embedded":{"records":[]}}`))
 	}))
 	defer server.Close()
 
@@ -198,7 +198,7 @@ func TestFetchOperationsContextCancellation(t *testing.T) {
 
 func TestFetchOperationsMalformedJSON(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte(`{invalid json}`))
+		_, _ = w.Write([]byte(`{invalid json}`))
 	}))
 	defer server.Close()
 
