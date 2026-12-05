@@ -50,6 +50,7 @@ func TestFetchOperationsPagination(t *testing.T) {
 	}
 
 	page3 := OperationsResponse{}
+	page3.Links.Next.Href = "/page4"
 	page3.Embedded.Records = make([]Operation, 100)
 	for i := 0; i < 100; i++ {
 		page3.Embedded.Records[i] = Operation{

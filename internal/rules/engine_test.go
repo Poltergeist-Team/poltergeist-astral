@@ -19,18 +19,18 @@ func TestPaymentBurst(t *testing.T) {
 	}{
 		{
 			name:        "below threshold",
-			events:      genPayments(29, "GA", "GB", time.Now(), 1*time.Minute),
+			events:      genPayments(29, "GA", "GB", time.Now(), 5*time.Second),
 			wantMatches: 0,
 		},
 		{
 			name:        "exactly at threshold",
-			events:      genPayments(30, "GA", "GB", time.Now(), 1*time.Minute),
+			events:      genPayments(30, "GA", "GB", time.Now(), 5*time.Second),
 			wantMatches: 1,
 			wantObserved: 30,
 		},
 		{
 			name:        "above threshold",
-			events:      genPayments(50, "GA", "GB", time.Now(), 1*time.Minute),
+			events:      genPayments(50, "GA", "GB", time.Now(), 5*time.Second),
 			wantMatches: 1,
 			wantObserved: 50,
 		},

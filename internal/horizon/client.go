@@ -63,7 +63,13 @@ func (c *Client) FetchOperations(ctx context.Context, network, account string, m
 			break
 		}
 
-		ops, nextLink, err := c.fetchPage(ctx, nextHref)
+		// Resolve relative URLs against baseURL
+		resolvedHref := nextHref
+		if nextHref != "" && nextHref[0] == '/' {
+			resolvedHref = baseURL + nextHref
+		}
+
+		ops, nextLink, err := c.fetchPage(ctx, resolvedHref)
 		if err != nil {
 			return nil, scanned, false, err
 		}
@@ -79,6 +85,10 @@ func (c *Client) FetchOperations(ctx context.Context, network, account string, m
 
 		if len(ops) < 200 || len(allOps) >= maxOps {
 			if len(ops) == 200 && len(allOps) >= maxOps {
+				truncated = true
+			}
+			// If there's a next link, it means there's more data on the server
+			if nextLink != "" && len(allOps) < maxOps {
 				truncated = true
 			}
 			break

@@ -29,6 +29,7 @@ type Server struct {
 	logger    *slog.Logger
 	mux       *http.ServeMux
 	srv       *http.Server
+	handler   http.Handler  // The full handler with middleware
 	analyzer  *analyzer.Analyzer
 	demoResult *result.AnalysisResult
 	metrics   *metrics.Metrics
@@ -81,6 +82,8 @@ func New(cfg *config.Config, logger *slog.Logger) *Server {
 	handler = loggingMiddleware(logger, handler)
 	handler = panicRecoveryMiddleware(logger, handler)
 	handler = bodyLimitMiddleware(16*1024, handler) // 16 KB
+
+	s.handler = handler
 
 	s.srv = &http.Server{
 		Addr:         cfg.Addr,
