@@ -47,57 +47,72 @@
 ## Component Descriptions
 
 ### CLI (cmd/astral)
+
 - Entry point for command-line usage
-- Subcommands: `version`, `serve`, `analyze` (stub)
+- Commands: `version`, `serve`, `analyze`, `batch`
 - Parses flags and delegates to packages
+- Outputs summary tables or JSON
 
 ### Configuration (internal/config)
+
 - Loads environment variables
 - Validates configuration at startup
 - Returns clear errors for invalid values
 - No runtime state changes
 
 ### Horizon Client (internal/horizon)
-- **Status**: Coming next
+
 - Fetches account operations from Stellar's public Horizon API
-- Handles pagination and rate limits
+- Handles pagination (up to 1000 operations)
+- Implements retry logic for 5xx errors (up to 2 retries with backoff)
 - Respects configured timeouts
 - Read-only: no transactions submitted
+- Typed errors: NotFound, RateLimit, Upstream
 
 ### Operation Normalizer (internal/normalize)
-- **Status**: Coming next
-- Transforms Horizon operations into a common event format
-- Handles all operation types (payment, trust, offer, etc.)
+
+- Transforms Horizon operations into common event format
+- Handles: payment, create_account, path_payment operations
 - Normalizes timestamps and account identifiers
 - Maintains operation metadata for rule evaluation
+- Events sorted ascending by time
 
 ### Detection Rules (internal/rules)
-- **Status**: Coming next
-- Applies heuristic-based rules to detect suspicious patterns
-- Each rule scores or flags operations
+
+- Applies 5 heuristic-based rules to detect suspicious patterns
+- Rules: payment_burst, dusting, account_fanout, round_trip, large_transfer
+- Each rule returns matches with severity, observed/threshold values, and time range
 - Rules are independent and composable
-- Returns findings with confidence and reasoning
+- Returns findings sorted by severity then start time
 
 ### Result Builder (internal/result)
-- **Status**: Coming next
-- Formats analysis results as JSON
-- Conforms to POLTERGEIST frontend contract
-- Includes summaries, findings, and narratives
-- Maintains compatibility with frontend expectations
+
+- Formats analysis results as JSON matching POLTERGEIST contract
+- Includes: source metadata, summary stats, findings with narratives, graph, timeline, activity
+- Narratives use hedged language ("pattern consistent with...", "possible...")
+- Evidence limited to first 8 events per finding
+- Graph: max 60 nodes (flagged + neighbors + busiest)
+- Activity: auto-selects bucket size from [1m, 5m, 15m, 1h, 6h, 24h]
+- Validates all output: no nulls, sequential finding IDs, proper time formats
 
 ### HTTP API (internal/api)
+
 - Runs the HTTP server
-- Implements `/healthz` endpoint (live; more coming)
-- Middleware: request ID, logging, CORS, security headers, panic recovery, body limit
-- Error responses: consistent JSON shape
+- Endpoints: `/healthz`, `/analyze` (POST), `/demo/stellar_demo` (GET), `/rules/config` (GET)
+- Middleware: request ID, structured logging (slog), CORS, security headers, panic recovery, body limit (16KB)
+- Error responses: consistent JSON shape `{"detail":"message"}`
+- Per-IP rate limiting (configurable RPS)
+- In-memory result caching (configurable TTL)
+- Never logs request/response bodies
 - Graceful shutdown on SIGINT/SIGTERM
 
 ### Demo Data (internal/demo)
-- **Status**: Coming next
-- Provides synthetic demonstration data
+
+- Provides synthetic demonstration data with deterministic account generation
+- Includes examples: 20 dust payments, 35 payment burst events, 6 round-trip pairs
 - Used for testing and development
 - Never uses real Stellar accounts
-- Examples include port scans, brute force, data exfiltration patterns
+- Runs through full analysis pipeline
 
 ## Data Flow
 

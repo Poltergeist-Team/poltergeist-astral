@@ -1,11 +1,13 @@
-# poltergeist-astral
+# POLTERGEIST-ASTRAL
+
+<p align="center">
+  <img src="public/images/poltergeist-logo.png" alt="Poltergeist Logo" width="200"/>
+</p>
 
 **A read-only Stellar activity engine.** Give it a Stellar account, and it fetches the account's recent operations from Horizon, flags suspicious-looking patterns with transparent rules, and returns a structured JSON investigation: findings, an account graph, a timeline and a plain-language story for each finding.
 
 ![CI](https://github.com/Poltergeist-Team/poltergeist-astral/actions/workflows/ci.yml/badge.svg)
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
-
-> **Status: early development.** The server scaffold, configuration and CI are in place. The Horizon client, detection rules and analysis API are being built next. See the [roadmap](#roadmap). Nothing below marked _planned_ works yet.
 
 > **Read-only by design.** This project never holds, accepts or logs secret keys, and it never submits transactions. It only reads public ledger data.
 
@@ -36,53 +38,116 @@ POLTERGEIST (browser)  ──POST /analyze──►  poltergeist-astral  ──�
 
 The two projects are independent. You can run `poltergeist-astral` alone from the command line, or point the POLTERGEIST frontend at it.
 
-## What it will do (planned)
+## Detection rules
 
-### Detection rules
+All thresholds are configurable. Findings are _indicators_, not accusations.
 
-All thresholds are defaults and will be configurable. Findings are _indicators_, not accusations.
+| Rule             | What it detects                                  | Default threshold                  | Severity |
+| ---------------- | ------------------------------------------------ | ---------------------------------- | -------- |
+| `payment_burst`  | Many payments from one account in a short window | 30 or more in 5 minutes            | medium   |
+| `dusting`        | Many tiny payments to many different recipients  | ≤0.001 to 20+ recipients in 1 hour | high     |
+| `account_fanout` | One funder creating many new accounts            | 10 or more in 1 hour               | high     |
+| `round_trip`     | Repeated payments back and forth between a pair  | 5 or more each way in 1 hour       | low      |
+| `large_transfer` | A payment far above the account's own norm       | >10x median, ≥1000 units           | medium   |
 
-| Rule             | Idea                                             | Planned default                 |
-| ---------------- | ------------------------------------------------ | ------------------------------- |
-| `payment_burst`  | Many payments from one account in a short window | 30 or more in 5 minutes         |
-| `dusting`        | Many tiny payments to many different recipients  | 20 or more recipients in 1 hour |
-| `account_fanout` | One funder creating many new accounts            | 10 or more in 1 hour            |
-| `round_trip`     | Repeated payments back and forth between a pair  | 5 or more each way in 1 hour    |
-| `large_transfer` | A payment far above the account's own norm       | more than 10x its median        |
+## Usage
 
-### Planned usage
+### CLI
 
 ```bash
-# CLI (planned)
-astral analyze G... --network testnet --format summary
+# Analyze a Stellar account
+./astral analyze GBRPYHIL2CI3WHZDTOOQFC6EB4CGQWF57JSXGW4733FOALXIANSLL2LI --network testnet --format summary
 
-# HTTP API (planned)
-curl -X POST http://localhost:8080/analyze \
-  -H 'Content-Type: application/json' \
-  -d '{"account":"G...","network":"testnet"}'
+# Batch analyze multiple accounts from a file
+./astral batch --input accounts.txt --output results.json --network testnet
 
-# Synthetic demo, no network access needed (planned)
-curl http://localhost:8080/demo/stellar_demo
+# Start the HTTP server
+./astral serve
 ```
 
-## Quickstart (what works today)
+### HTTP API
 
-You need Go (the version in `go.mod`).
+```bash
+# Analyze a specific account
+curl -X POST http://localhost:8080/analyze \
+  -H 'Content-Type: application/json' \
+  -d '{"account":"GBRPYHIL2CI3WHZDTOOQFC6EB4CGQWF57JSXGW4733FOALXIANSLL2LI","network":"testnet"}'
+
+# Get synthetic demo data (no network access needed)
+curl http://localhost:8080/demo/stellar_demo
+
+# Health check
+curl http://localhost:8080/healthz
+```
+
+## Try it
+
+Here's what the demo endpoint returns (trimmed for readability):
+
+```json
+{
+  "scenario": "stellar_demo",
+  "source": {
+    "kind": "stellar",
+    "network": "testnet",
+    "account": "GAEBAGBAFAYDQQCIKBMGA2DQPCAIREEYUCULBOGAZDINRYHI6D4QCCIR",
+    "scannedOperations": 95,
+    "truncated": false
+  },
+  "summary": {
+    "totalEvents": 95,
+    "flaggedEvents": 83,
+    "uniqueIps": 24,
+    "severity": {
+      "high": 2,
+      "medium": 2,
+      "low": 1
+    }
+  },
+  "findings": [
+    {
+      "id": "f1",
+      "rule": "dusting",
+      "severity": "high",
+      "observed": 20,
+      "threshold": 20,
+      "narrative": "Pattern consistent with dust attacks or low-value distribution campaigns. Account sent small-value payments (≤0.001 units) to 20 distinct recipients within a 1-hour period.",
+      "evidence": [ "... first 8 events ..." ]
+    }
+  ],
+  "graph": { "... nodes and edges ..." },
+  "timeline": [ "... chronological events ..." ],
+  "activity": [ "... bucketed counts ..." ]
+}
+```
+
+## Quickstart
+
+You need Go 1.23+ (see `go.mod`).
 
 ```bash
 git clone https://github.com/Poltergeist-Team/poltergeist-astral.git
 cd poltergeist-astral
 
-go build -o astral ./cmd/astral
+# Build with version info
+go build -ldflags="-X main.Version=0.1.0" -o astral ./cmd/astral
+
+# Check version
 ./astral version
+
+# Start the server
 ./astral serve
 ```
 
 In another terminal:
 
 ```bash
+# Health check
 curl http://localhost:8080/healthz
 # {"status":"ok"}
+
+# Try the demo
+curl http://localhost:8080/demo/stellar_demo | jq '.summary'
 ```
 
 Don't want to install Go? Open the repository in a Dev Container or GitHub Codespaces (see [Development](#development)).
@@ -114,29 +179,31 @@ Everything is configured through environment variables. Copy `.env.example` to g
 
 ## Roadmap
 
-- [x] Project scaffold, configuration, health endpoint, CI
-- [ ] Horizon client with pagination, retries and typed errors
-- [ ] Account address validation (including secret-key rejection)
-- [ ] Operation normalization
-- [ ] Detection rules and tests
-- [ ] Result builder matching the POLTERGEIST contract
-- [ ] `analyze` command and `POST /analyze`
-- [ ] Synthetic demo scenario
-- [ ] Soroban contract activity (later)
+See [open issues](https://github.com/Poltergeist-Team/poltergeist-astral/issues) for planned features and improvements. Issues labelled [`good first issue`](https://github.com/Poltergeist-Team/poltergeist-astral/labels/good%20first%20issue) are great starting points for new contributors.
+
+Future enhancements:
+
+- Soroban smart contract activity analysis
+- Additional detection rules (community proposals welcome)
+- Performance optimization for high-volume accounts
+- Extended metrics and observability
 
 ## Project layout
 
 ```
-cmd/astral/          CLI entry point
+cmd/astral/          CLI entry point (analyze, batch, serve commands)
 internal/config/     Configuration loading and validation
 internal/api/        HTTP server and middleware
-internal/horizon/    Horizon client            (planned)
-internal/normalize/  Operations -> events      (planned)
-internal/rules/      Detection rules           (planned)
-internal/result/     Output types and builder  (planned)
-internal/demo/       Synthetic demo data       (planned)
-docs/                Architecture, contract, rules, labels
-testdata/            Fixtures
+internal/horizon/    Horizon client with pagination and retries
+internal/normalize/  Operations -> events transformation
+internal/rules/      Detection rules (5 implemented)
+internal/result/     Output types and builder
+internal/analyzer/   Analysis orchestration with caching
+internal/demo/       Synthetic demo data generator
+internal/stellar/    Address validation
+internal/metrics/    Analysis metrics
+docs/                Architecture, contract, rules, deployment guides
+testdata/            Test fixtures
 ```
 
 ## Development
