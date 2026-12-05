@@ -22,12 +22,20 @@ func newTestConfig() *config.Config {
 		MaxOps:            1000,
 		HTTPTimeout:       10,
 		CacheTTL:          60,
-		RateLimitRPS:      2,
+		RateLimitRPS:      1000, // High limit for tests
 	}
 }
 
 func newTestLogger() *slog.Logger {
 	return slog.New(slog.NewTextHandler(io.Discard, nil))
+}
+
+// newTestServerWithMockHorizon creates a test server with a mock Horizon endpoint
+func newTestServerWithMockHorizon(horizonMockURL string) *Server {
+	cfg := newTestConfig()
+	cfg.HorizonTestnetURL = horizonMockURL
+	logger := newTestLogger()
+	return New(cfg, logger)
 }
 
 func TestHealthz(t *testing.T) {
@@ -174,9 +182,9 @@ func TestAnalyzeErrorResponseFormat(t *testing.T) {
 	}{
 		{"invalid account", map[string]string{"account": "BAD", "network": "testnet"}, http.StatusUnprocessableEntity},
 		{"secret key", map[string]string{"account": "SBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB", "network": "testnet"}, http.StatusUnprocessableEntity},
-		{"bad network", map[string]string{"account": "GABC1234567890", "network": "badnet"}, http.StatusUnprocessableEntity},
+		{"bad network", map[string]string{"account": "GBRPYHIL2CI3WHZDTOOQFC6EB4CGQWF57JSXGW4733FOALXIANSLL2LI", "network": "badnet"}, http.StatusUnprocessableEntity},
 		{"missing account", map[string]string{"network": "testnet"}, http.StatusUnprocessableEntity},
-		{"mainnet disabled", map[string]string{"account": "GABC1234567890", "network": "mainnet"}, http.StatusForbidden},
+		{"mainnet disabled", map[string]string{"account": "GBRPYHIL2CI3WHZDTOOQFC6EB4CGQWF57JSXGW4733FOALXIANSLL2LI", "network": "mainnet"}, http.StatusForbidden},
 	}
 
 	for _, tt := range tests {
@@ -255,7 +263,7 @@ func TestAnalyzeMainnetDisabled(t *testing.T) {
 	server := New(cfg, logger)
 
 	payload := map[string]string{
-		"account": "GABC1234567890123456789012345678901234567890",
+		"account": "GBRPYHIL2CI3WHZDTOOQFC6EB4CGQWF57JSXGW4733FOALXIANSLL2LI",
 		"network": "mainnet",
 	}
 	body, _ := json.Marshal(payload)

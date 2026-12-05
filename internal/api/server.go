@@ -46,9 +46,16 @@ type rateLimitBucket struct {
 
 // New creates a new Server with the given configuration.
 func New(cfg *config.Config, logger *slog.Logger) *Server {
-	// Create horizon client
-	horizonClient := horizon.NewClient(cfg.HorizonTestnetURL, cfg.HorizonMainnetURL, "dev")
-	horizonClient.SetHTTPTimeout(cfg.HTTPTimeout)
+	return NewWithHorizonClient(cfg, logger, nil)
+}
+
+// NewWithHorizonClient creates a new Server with optional custom Horizon client (for testing).
+func NewWithHorizonClient(cfg *config.Config, logger *slog.Logger, horizonClient *horizon.Client) *Server {
+	// Create horizon client if not provided
+	if horizonClient == nil {
+		horizonClient = horizon.NewClient(cfg.HorizonTestnetURL, cfg.HorizonMainnetURL, "dev")
+		horizonClient.SetHTTPTimeout(cfg.HTTPTimeout)
+	}
 
 	// Create analyzer
 	analysisEngine := analyzer.NewAnalyzer(horizonClient, rules.DefaultConfig(), cfg.CacheTTL)
@@ -187,10 +194,18 @@ func (s *Server) handleAnalyze(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Validate network
+	if req.Network != "testnet" && req.Network != "mainnet" {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusUnprocessableEntity)
+		json.NewEncoder(w).Encode(map[string]string{"detail": "Network must be 'testnet' or 'mainnet'"})
+		return
+	}
+
 	// Check mainnet
 	if req.Network == "mainnet" && !s.cfg.AllowMainnet {
 		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusUnprocessableEntity)
+		w.WriteHeader(http.StatusForbidden)
 		json.NewEncoder(w).Encode(map[string]string{"detail": "Mainnet is not enabled on this server"})
 		return
 	}
