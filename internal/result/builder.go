@@ -69,7 +69,7 @@ func (b *Builder) Build(scenario string) *AnalysisResult {
 
 // buildFindings creates Finding objects from matches
 func (b *Builder) buildFindings() []Finding {
-	var findings []Finding
+	findings := make([]Finding, 0)  // Initialize as empty array, not nil
 
 	for i, match := range b.matches {
 		finding := Finding{
@@ -303,7 +303,8 @@ func (b *Builder) buildGraph(findings []Finding) Graph {
 		keptNodes[ns.name] = true
 	}
 
-	// Build node list
+	// Build node list - initialize as empty array
+	nodes = make([]Node, 0)
 	for node := range keptNodes {
 		nodes = append(nodes, Node{
 			ID:        node,
@@ -312,8 +313,8 @@ func (b *Builder) buildGraph(findings []Finding) Graph {
 		})
 	}
 
-	// Build edges (prune if endpoint was dropped)
-	var edges []Edge
+	// Build edges (prune if endpoint was dropped) - initialize as empty array
+	edges := make([]Edge, 0)
 	edgeID := 1
 	for edgeKey := range edgeSet {
 		parts := strings.Split(edgeKey, "->")
@@ -357,7 +358,7 @@ func (b *Builder) buildGraph(findings []Finding) Graph {
 
 // buildTimeline constructs the timeline
 func (b *Builder) buildTimeline(findings []Finding) []TimelineEntry {
-	var timeline []TimelineEntry
+	timeline := make([]TimelineEntry, 0)  // Initialize as empty array
 
 	// Add flagged node first appearances
 	flaggedNodes := make(map[string]time.Time)
@@ -398,7 +399,7 @@ func (b *Builder) buildTimeline(findings []Finding) []TimelineEntry {
 // buildActivity constructs activity buckets
 func (b *Builder) buildActivity(findings []Finding) []ActivityBucket {
 	if len(b.events) == 0 {
-		return []ActivityBucket{}
+		return make([]ActivityBucket, 0)  // Return empty array instead of nil
 	}
 
 	startTime := b.events[0].Time
@@ -430,8 +431,8 @@ func (b *Builder) buildActivity(findings []Finding) []ActivityBucket {
 		}
 	}
 
-	// Build buckets
-	var buckets []ActivityBucket
+	// Build buckets - initialize as empty array
+	buckets := make([]ActivityBucket, 0)
 	current := startTime.Truncate(bucketSize)
 	for current.Before(endTime) || current.Equal(endTime) {
 		bucketStart := current

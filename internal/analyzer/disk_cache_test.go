@@ -162,9 +162,14 @@ func TestDiskCacheClear(t *testing.T) {
 		t.Fatalf("NewDiskCache failed: %v", err)
 	}
 
-	// Set multiple entries
-	for i := 0; i < 3; i++ {
-		err = cache.Set("testnet", "GA7V..."+string(rune(i)), []normalize.Event{}, 0, false)
+	// Set multiple entries with valid test accounts
+	testAccounts := []string{
+		"GBRPYHIL2CI3WHZDTOOQFC6EB4CGQWF57JSXGW4733FOALXIANSLL27",
+		"GDEMO000000000000000000000000000000000000000000000000000001",
+		"GDEMO000000000000000000000000000000000000000000000000000002",
+	}
+	for _, account := range testAccounts {
+		err = cache.Set("testnet", account, []normalize.Event{}, 0, false)
 		if err != nil {
 			t.Fatalf("Set failed: %v", err)
 		}

@@ -56,7 +56,7 @@ func GetAssessment(score int) string {
 		return "HIGH"
 	case score >= 40:
 		return "MEDIUM"
-	case score >= 10:
+	case score >= 5:
 		return "LOW"
 	default:
 		return "MINIMAL"
@@ -65,11 +65,11 @@ func GetAssessment(score int) string {
 
 // GetAssessmentNarrative returns a human-readable risk description
 func GetAssessmentNarrative(score int, findingsCount int) string {
-	assessment := GetAssessment(score)
-
 	if findingsCount == 0 {
-		return "No suspicious patterns detected."
+		return "Account appears normal with minimal unusual activity."
 	}
+
+	assessment := GetAssessment(score)
 
 	switch assessment {
 	case "HIGH":

@@ -295,7 +295,10 @@ func requestIDMiddleware(next http.Handler) http.Handler {
 func loggingMiddleware(logger *slog.Logger, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()
-		requestID := r.Context().Value("request_id").(string)
+		requestID, ok := r.Context().Value("request_id").(string)
+		if !ok {
+			requestID = "unknown"
+		}
 
 		// Wrap response writer to capture status code
 		wrapped := &statusWriter{ResponseWriter: w, status: http.StatusOK}
@@ -359,7 +362,10 @@ func panicRecoveryMiddleware(logger *slog.Logger, next http.Handler) http.Handle
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		defer func() {
 			if err := recover(); err != nil {
-				requestID := r.Context().Value("request_id").(string)
+				requestID, ok := r.Context().Value("request_id").(string)
+				if !ok {
+					requestID = "unknown"
+				}
 				logger.Error("panic recovered",
 					"request_id", requestID,
 					"error", fmt.Sprintf("%v", err),

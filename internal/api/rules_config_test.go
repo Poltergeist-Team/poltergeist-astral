@@ -227,7 +227,7 @@ func TestPutRulesConfigInvalid(t *testing.T) {
 		{
 			name:    "negative payment burst count",
 			req:     RuleConfigRequest{PaymentBurstCount: intPtr(-1)},
-			wantErr: "payment_burst_count must be >= 1",
+			wantErr: "payment_burst_count must be >= 1, got -1",
 		},
 		{
 			name:    "zero dusting recipients",
@@ -429,18 +429,30 @@ func TestValidateRulesConfig(t *testing.T) {
 			cfg:  rules.DefaultConfig(),
 		},
 		{
-			name:    "invalid payment_burst_count",
-			cfg:     rules.Config{PaymentBurstCount: 0, PaymentBurstWindow: 5 * time.Minute},
-			wantErr: "payment_burst_count must be >= 1",
+			name: "invalid payment_burst_count",
+			cfg: func() rules.Config {
+				cfg := rules.DefaultConfig()
+				cfg.PaymentBurstCount = 0
+				return cfg
+			}(),
+			wantErr: "payment_burst_count must be >= 1, got 0",
 		},
 		{
-			name:    "invalid dusting_window",
-			cfg:     rules.Config{DustingRecipients: 20, DustingWindow: 0},
+			name: "invalid dusting_window",
+			cfg: func() rules.Config {
+				cfg := rules.DefaultConfig()
+				cfg.DustingWindow = 0
+				return cfg
+			}(),
 			wantErr: "dusting_window must be >= 1 minute",
 		},
 		{
-			name:    "invalid large_transfer_multiple",
-			cfg:     rules.Config{LargeTransferMultiple: 0.5},
+			name: "invalid large_transfer_multiple",
+			cfg: func() rules.Config {
+				cfg := rules.DefaultConfig()
+				cfg.LargeTransferMultiple = 0.5
+				return cfg
+			}(),
 			wantErr: "large_transfer_multiple must be >= 1",
 		},
 	}

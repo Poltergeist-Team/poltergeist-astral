@@ -20,8 +20,22 @@ func newTestLogger() *slog.Logger {
 	return slog.New(slog.NewTextHandler(io.Discard, nil))
 }
 
+// generateValidTestAccount generates a valid test account using only base32 characters
+func generateValidTestAccount(seed byte) string {
+	const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
+	var result [56]byte
+	result[0] = 'G'
+	for i := 1; i < 56; i++ {
+		result[i] = alphabet[(i+int(seed))%len(alphabet)]
+	}
+	return string(result[:])
+}
+
 // TestAnalyzeWithValidTestnetAccount tests the full flow with mock Horizon
 func TestAnalyzeWithValidTestnetAccount(t *testing.T) {
+	account := generateValidTestAccount(0x11)
+	otherAccount := generateValidTestAccount(0x22)
+
 	// Create mock Horizon server that returns demo operations
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Return minimal valid response
@@ -36,9 +50,9 @@ func TestAnalyzeWithValidTestnetAccount(t *testing.T) {
 						CreatedAt:            time.Now().UTC(),
 						TransactionHash:      "hash123",
 						TransactionSuccessful: true,
-						SourceAccount:        "GABC1234567890123456789012345678901234567890",
-						From:                 "GABC1234567890123456789012345678901234567890",
-						To:                   "GXYZ9876543210987654321098765432109876543210",
+						SourceAccount:        account,
+						From:                 account,
+						To:                   otherAccount,
 						AssetType:            "native",
 						Amount:               "100",
 					},
@@ -56,7 +70,7 @@ func TestAnalyzeWithValidTestnetAccount(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
-	result, err := analyzer.Analyze(ctx, "testnet", "GABC1234567890123456789012345678901234567890", 1000)
+	result, err := analyzer.Analyze(ctx, "testnet", account, 1000)
 
 	if err != nil {
 		t.Fatalf("analyze failed: %v", err)
@@ -104,6 +118,8 @@ func TestAnalyzeWithInvalidAccount(t *testing.T) {
 
 // TestAnalyzeWithContextCancellation tests cancellation handling
 func TestAnalyzeWithContextCancellation(t *testing.T) {
+	account := generateValidTestAccount(0x11)
+
 	// Create a slow server
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		time.Sleep(5 * time.Second)
@@ -117,7 +133,7 @@ func TestAnalyzeWithContextCancellation(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
 	defer cancel()
 
-	_, err := analyzer.Analyze(ctx, "testnet", "GABC1234567890123456789012345678901234567890", 1000)
+	_, err := analyzer.Analyze(ctx, "testnet", account, 1000)
 
 	// Should timeout
 	if err == nil {
@@ -127,6 +143,9 @@ func TestAnalyzeWithContextCancellation(t *testing.T) {
 
 // TestAnalyzeWithMultipleOperations tests handling of many operations
 func TestAnalyzeWithMultipleOperations(t *testing.T) {
+	account := generateValidTestAccount(0x11)
+	otherAccount := generateValidTestAccount(0x22)
+
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Return many operations
 		ops := make([]horizon.Operation, 100)
@@ -138,9 +157,9 @@ func TestAnalyzeWithMultipleOperations(t *testing.T) {
 				CreatedAt:            now.Add(time.Duration(i) * time.Minute),
 				TransactionHash:      "hash" + string(rune(i)),
 				TransactionSuccessful: true,
-				SourceAccount:        "GABC1234567890123456789012345678901234567890",
-				From:                 "GABC1234567890123456789012345678901234567890",
-				To:                   "GXYZ9876543210987654321098765432109876543210",
+				SourceAccount:        account,
+				From:                 account,
+				To:                   otherAccount,
 				AssetType:            "native",
 				Amount:               "10",
 			}
@@ -163,7 +182,7 @@ func TestAnalyzeWithMultipleOperations(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
-	result, err := analyzer.Analyze(ctx, "testnet", "GABC1234567890123456789012345678901234567890", 1000)
+	result, err := analyzer.Analyze(ctx, "testnet", account, 1000)
 
 	if err != nil {
 		t.Fatalf("analyze with many ops failed: %v", err)
@@ -176,6 +195,9 @@ func TestAnalyzeWithMultipleOperations(t *testing.T) {
 
 // TestAnalyzeCachingBehavior tests that caching works
 func TestAnalyzeCachingBehavior(t *testing.T) {
+	account := generateValidTestAccount(0x11)
+	otherAccount := generateValidTestAccount(0x22)
+
 	callCount := 0
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		callCount++
@@ -190,9 +212,9 @@ func TestAnalyzeCachingBehavior(t *testing.T) {
 						CreatedAt:            time.Now().UTC(),
 						TransactionHash:      "hash123",
 						TransactionSuccessful: true,
-						SourceAccount:        "GABC1234567890123456789012345678901234567890",
-						From:                 "GABC1234567890123456789012345678901234567890",
-						To:                   "GXYZ9876543210987654321098765432109876543210",
+						SourceAccount:        account,
+						From:                 account,
+						To:                   otherAccount,
 						AssetType:            "native",
 						Amount:               "100",
 					},
@@ -207,7 +229,6 @@ func TestAnalyzeCachingBehavior(t *testing.T) {
 	cacheTTL := 60 * time.Second
 	analyzer := NewAnalyzer(client, rules.DefaultConfig(), cacheTTL)
 
-	account := "GABC1234567890123456789012345678901234567890"
 	network := "testnet"
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
@@ -259,10 +280,11 @@ func TestAnalyzeRulesApplied(t *testing.T) {
 	client := horizon.NewClient(server.URL, server.URL, "test")
 	analyzer := NewAnalyzer(client, rules.DefaultConfig(), 60*time.Second)
 
+	account := generateValidTestAccount(0x11)
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
-	result, err := analyzer.Analyze(ctx, "testnet", "GABC1234567890123456789012345678901234567890", 1000)
+	result, err := analyzer.Analyze(ctx, "testnet", account, 1000)
 
 	if err != nil {
 		t.Fatalf("analyze failed: %v", err)
@@ -276,6 +298,9 @@ func TestAnalyzeRulesApplied(t *testing.T) {
 
 // TestAnalyzeTimeRange tests that time range is correctly computed
 func TestAnalyzeTimeRange(t *testing.T) {
+	account := generateValidTestAccount(0x11)
+	otherAccount := generateValidTestAccount(0x22)
+
 	now := time.Now().UTC()
 	startTime := now.Add(-24 * time.Hour)
 	endTime := now
@@ -292,9 +317,9 @@ func TestAnalyzeTimeRange(t *testing.T) {
 						CreatedAt:            startTime,
 						TransactionHash:      "hash1",
 						TransactionSuccessful: true,
-						SourceAccount:        "GABC1234567890123456789012345678901234567890",
-						From:                 "GABC1234567890123456789012345678901234567890",
-						To:                   "GXYZ9876543210987654321098765432109876543210",
+						SourceAccount:        account,
+						From:                 account,
+						To:                   otherAccount,
 						AssetType:            "native",
 						Amount:               "100",
 					},
@@ -304,9 +329,9 @@ func TestAnalyzeTimeRange(t *testing.T) {
 						CreatedAt:            endTime,
 						TransactionHash:      "hash2",
 						TransactionSuccessful: true,
-						SourceAccount:        "GABC1234567890123456789012345678901234567890",
-						From:                 "GABC1234567890123456789012345678901234567890",
-						To:                   "GXYZ9876543210987654321098765432109876543210",
+						SourceAccount:        account,
+						From:                 account,
+						To:                   otherAccount,
 						AssetType:            "native",
 						Amount:               "100",
 					},
@@ -323,7 +348,7 @@ func TestAnalyzeTimeRange(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
-	result, err := analyzer.Analyze(ctx, "testnet", "GABC1234567890123456789012345678901234567890", 1000)
+	result, err := analyzer.Analyze(ctx, "testnet", account, 1000)
 
 	if err != nil {
 		t.Fatalf("analyze failed: %v", err)
@@ -336,6 +361,8 @@ func TestAnalyzeTimeRange(t *testing.T) {
 
 // TestAnalyzeMaxOpsRespected tests that maxOps parameter is respected
 func TestAnalyzeMaxOpsRespected(t *testing.T) {
+	account := generateValidTestAccount(0x11)
+
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Check if limit_query param is in the request
 		if r.URL.Query().Get("limit") == "" {
@@ -360,7 +387,7 @@ func TestAnalyzeMaxOpsRespected(t *testing.T) {
 	defer cancel()
 
 	// Request with specific maxOps
-	_, err := analyzer.Analyze(ctx, "testnet", "GABC1234567890123456789012345678901234567890", 500)
+	_, err := analyzer.Analyze(ctx, "testnet", account, 500)
 
 	if err != nil {
 		t.Logf("maxOps parameter test: %v", err)
@@ -369,6 +396,9 @@ func TestAnalyzeMaxOpsRespected(t *testing.T) {
 
 // BenchmarkAnalyze benchmarks the full analysis pipeline
 func BenchmarkAnalyze(b *testing.B) {
+	account := generateValidTestAccount(0x11)
+	otherAccount := generateValidTestAccount(0x22)
+
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Return many operations for realistic benchmark
 		ops := make([]horizon.Operation, 100)
@@ -380,9 +410,9 @@ func BenchmarkAnalyze(b *testing.B) {
 				CreatedAt:            now.Add(time.Duration(i) * time.Minute),
 				TransactionHash:      "hash" + string(rune(i)),
 				TransactionSuccessful: true,
-				SourceAccount:        "GABC1234567890123456789012345678901234567890",
-				From:                 "GABC1234567890123456789012345678901234567890",
-				To:                   "GXYZ9876543210987654321098765432109876543210",
+				SourceAccount:        account,
+				From:                 account,
+				To:                   otherAccount,
 				AssetType:            "native",
 				Amount:               "10",
 			}
@@ -401,8 +431,6 @@ func BenchmarkAnalyze(b *testing.B) {
 
 	client := horizon.NewClient(server.URL, server.URL, "test")
 	analyzer := NewAnalyzer(client, rules.DefaultConfig(), 60*time.Second)
-
-	account := "GABC1234567890123456789012345678901234567890"
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {

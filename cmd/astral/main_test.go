@@ -10,18 +10,33 @@ import (
 
 // TestValidateAccountInputValid tests valid account addresses
 func TestValidateAccountInputValid(t *testing.T) {
-	// Generate a valid account
+	// Use generated valid test accounts and known real addresses
 	tests := []string{
-		"GBRPYHIL2CI3WHZDTOOQFC6EB4CGQWF57JSXGW4733FOALXIANSLL27",
-		"GDEMO000000000000000000000000000000000000000000000000000000",
-		"GABC1234567890123456789012345678901234567890",
+		"GBRPYHIL2CI3WHZDTOOQFC6EB4CGQWF57JSXGW4733FOALXIANSLL27Z", // 56 chars: Real Stellar-like address
+		generateValidTestAccount(0x11),
+		generateValidTestAccount(0x22),
 	}
 
 	for _, account := range tests {
 		if err := validateAccountInput(account); err != nil {
-			t.Errorf("valid account %s failed: %v", account, err)
+			t.Errorf("valid account %s (len=%d) failed: %v", account, len(account), err)
 		}
 	}
+}
+
+// generateValidTestAccount generates a valid test account using only base32 characters
+func generateValidTestAccount(seed byte) string {
+	const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
+	var result [56]byte
+	result[0] = 'G'
+	
+	val := uint64(seed)
+	for i := 1; i < 56; i++ {
+		result[i] = alphabet[val%32]
+		val = (val * 7 + uint64(i)) % 256
+	}
+	
+	return string(result[:])
 }
 
 // TestValidateAccountInputSecretKey tests rejection of secret keys

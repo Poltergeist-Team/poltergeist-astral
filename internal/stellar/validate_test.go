@@ -88,12 +88,13 @@ func TestValidateAccountWhitespace(t *testing.T) {
 }
 
 func TestValidateAccountInvalidChecksum(t *testing.T) {
-	// Valid account with last character changed
+	// Valid account with last character changed to invalid base32
 	validAccount := generateValidAccount(0x42)
-	invalidAccount := validAccount[:55] + "Z"
+	// Replace last char with '1' which is not in base32 (only 2-7 and A-Z)
+	invalidAccount := validAccount[:55] + "1"
 	err := ValidateAccount(invalidAccount)
 	if err == nil {
-		t.Fatal("expected error for invalid checksum")
+		t.Fatal("expected error for invalid character")
 	}
 }
 

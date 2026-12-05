@@ -156,7 +156,7 @@ func (s *Server) handlePutRulesConfig(w http.ResponseWriter, r *http.Request) {
 	
 	// Validate thresholds
 	if err := validateRulesConfig(newCfg); err != nil {
-		s.writeError(w, http.StatusBadRequest, fmt.Sprintf("Invalid config: %v", err))
+		s.writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
 	
