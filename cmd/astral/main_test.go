@@ -12,7 +12,7 @@ import (
 func TestValidateAccountInputValid(t *testing.T) {
 	// Use generated valid test accounts and known real addresses
 	tests := []string{
-		"GBRPYHIL2CI3WHZDTOOQFC6EB4CGQWF57JSXGW4733FOALXIANSLL27Z", // 56 chars: Real Stellar-like address
+		"GBRPYHIL2CI3WHZDTOOQFC6EB4CGQWF57JSXGW4733FOALXIANSLL27", // 56 chars: Real Stellar-like address
 		generateValidTestAccount(0x11),
 		generateValidTestAccount(0x22),
 	}

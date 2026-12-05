@@ -28,7 +28,7 @@ func TestAnalyzeFullFlow(t *testing.T) {
 	req.Header.Set("Content-Type", "application/json")
 	w := httptest.NewRecorder()
 
-	server.mux.ServeHTTP(w, req)
+	server.handler.ServeHTTP(w, req)
 
 	if w.Code != http.StatusOK {
 		t.Errorf("status code: got %d, want %d", w.Code, http.StatusOK)
@@ -87,7 +87,7 @@ func TestAnalyzeCaching(t *testing.T) {
 	req1 := httptest.NewRequest("POST", "/analyze", bytes.NewReader(body))
 	req1.Header.Set("Content-Type", "application/json")
 	w1 := httptest.NewRecorder()
-	server.mux.ServeHTTP(w1, req1)
+	server.handler.ServeHTTP(w1, req1)
 	duration1 := time.Since(start1)
 
 	var result1 result.AnalysisResult
@@ -98,7 +98,7 @@ func TestAnalyzeCaching(t *testing.T) {
 	req2 := httptest.NewRequest("POST", "/analyze", bytes.NewReader(body))
 	req2.Header.Set("Content-Type", "application/json")
 	w2 := httptest.NewRecorder()
-	server.mux.ServeHTTP(w2, req2)
+	server.handler.ServeHTTP(w2, req2)
 	duration2 := time.Since(start2)
 
 	var result2 result.AnalysisResult
@@ -147,7 +147,7 @@ func TestAnalyzeInvalidAccount(t *testing.T) {
 			req.Header.Set("Content-Type", "application/json")
 			w := httptest.NewRecorder()
 
-			server.mux.ServeHTTP(w, req)
+			server.handler.ServeHTTP(w, req)
 
 			if w.Code != http.StatusUnprocessableEntity {
 				t.Errorf("status code: got %d, want %d", w.Code, http.StatusUnprocessableEntity)
@@ -179,7 +179,7 @@ func TestAnalyzeSecretKeyRejection(t *testing.T) {
 	req.Header.Set("Content-Type", "application/json")
 	w := httptest.NewRecorder()
 
-	server.mux.ServeHTTP(w, req)
+	server.handler.ServeHTTP(w, req)
 
 	if w.Code != http.StatusUnprocessableEntity {
 		t.Errorf("status code: got %d, want %d", w.Code, http.StatusUnprocessableEntity)
@@ -225,7 +225,7 @@ func TestAnalyzeMissingFields(t *testing.T) {
 			req.Header.Set("Content-Type", "application/json")
 			w := httptest.NewRecorder()
 
-			server.mux.ServeHTTP(w, req)
+			server.handler.ServeHTTP(w, req)
 
 			if tt.wantErr && w.Code < 400 {
 				t.Errorf("expected error status, got %d", w.Code)
@@ -255,7 +255,7 @@ func TestAnalyzeRateLimit(t *testing.T) {
 		req.RemoteAddr = "192.168.1.100:12345" // Same IP for all requests
 		w := httptest.NewRecorder()
 
-		server.mux.ServeHTTP(w, req)
+		server.handler.ServeHTTP(w, req)
 		statusCodes = append(statusCodes, w.Code)
 	}
 
@@ -273,7 +273,7 @@ func TestAnalyzeRateLimit(t *testing.T) {
 	req.Header.Set("Content-Type", "application/json")
 	req.RemoteAddr = "192.168.1.100:12345"
 	w := httptest.NewRecorder()
-	server.mux.ServeHTTP(w, req)
+	server.handler.ServeHTTP(w, req)
 
 	if w.Code == http.StatusTooManyRequests {
 		var resp map[string]string
@@ -293,7 +293,7 @@ func TestDemoEndpoint(t *testing.T) {
 	req := httptest.NewRequest("GET", "/demo/stellar_demo", nil)
 	w := httptest.NewRecorder()
 
-	server.mux.ServeHTTP(w, req)
+	server.handler.ServeHTTP(w, req)
 
 	if w.Code != http.StatusOK {
 		t.Errorf("status code: got %d, want %d", w.Code, http.StatusOK)
@@ -341,7 +341,7 @@ func TestAnalyzeResponseJSONContract(t *testing.T) {
 	req.Header.Set("Content-Type", "application/json")
 	w := httptest.NewRecorder()
 
-	server.mux.ServeHTTP(w, req)
+	server.handler.ServeHTTP(w, req)
 
 	var result result.AnalysisResult
 	if err := json.NewDecoder(w.Body).Decode(&result); err != nil {
@@ -435,7 +435,7 @@ func TestContentTypeHeaders(t *testing.T) {
 			req.Header.Set("Content-Type", "application/json")
 			w := httptest.NewRecorder()
 
-			server.mux.ServeHTTP(w, req)
+			server.handler.ServeHTTP(w, req)
 
 			if ct := w.Header().Get("Content-Type"); ct != tt.wantType {
 				t.Errorf("content-type: got %s, want %s", ct, tt.wantType)
@@ -453,7 +453,7 @@ func TestSecurityHeadersPresent(t *testing.T) {
 	req := httptest.NewRequest("GET", "/healthz", nil)
 	w := httptest.NewRecorder()
 
-	server.mux.ServeHTTP(w, req)
+	server.handler.ServeHTTP(w, req)
 
 	securityHeaders := map[string]string{
 		"X-Content-Type-Options": "nosniff",
