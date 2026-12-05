@@ -221,7 +221,7 @@ func (s *Server) handleAnalyze(w http.ResponseWriter, r *http.Request) {
 
 	res, err := s.analyzer.Analyze(ctx, req.Network, req.Account, req.MaxOps)
 	if err != nil {
-		if herr, ok := err.(*horizon.HorizonError); ok {
+		if herr, ok := err.(*horizon.Error); ok {
 			switch herr.Type {
 			case horizon.ErrTypeNotFound:
 				w.Header().Set("Content-Type", "application/json")
