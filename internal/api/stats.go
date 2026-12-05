@@ -9,6 +9,7 @@ import (
 
 	"github.com/poltergeist-astral/poltergeist-astral/internal/horizon"
 	"github.com/poltergeist-astral/poltergeist-astral/internal/result"
+	"github.com/poltergeist-astral/poltergeist-astral/internal/rules"
 )
 
 // AccountStats holds summary statistics about an account's activity.
@@ -105,7 +106,7 @@ func ComputeAccountStats(res *result.AnalysisResult) *AccountStats {
 }
 
 // computeActivityMetrics calculates activity patterns.
-func computeActivityMetrics(flags []result.Flag) ActivityMetrics {
+func computeActivityMetrics(flags []rules.Match) ActivityMetrics {
 	if len(flags) == 0 {
 		return ActivityMetrics{}
 	}

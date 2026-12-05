@@ -28,7 +28,9 @@ func TestAnalyzeWithValidTestnetAccount(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Return minimal valid response
 		resp := horizon.OperationsResponse{
-			Embedded: horizon.Embedded{
+			Embedded: struct {
+				Records []horizon.Operation `json:"records"`
+			}{
 				Records: []horizon.Operation{
 					{
 						ID:                   "1234567890",
@@ -147,7 +149,9 @@ func TestAnalyzeWithMultipleOperations(t *testing.T) {
 		}
 
 		resp := horizon.OperationsResponse{
-			Embedded: horizon.Embedded{
+			Embedded: struct {
+				Records []horizon.Operation `json:"records"`
+			}{
 				Records: ops,
 			},
 		}
@@ -383,7 +387,9 @@ func BenchmarkAnalyze(b *testing.B) {
 		}
 
 		resp := horizon.OperationsResponse{
-			Embedded: horizon.Embedded{
+			Embedded: struct {
+				Records []horizon.Operation `json:"records"`
+			}{
 				Records: ops,
 			},
 		}

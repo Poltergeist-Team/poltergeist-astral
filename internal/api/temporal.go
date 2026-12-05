@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/poltergeist-astral/poltergeist-astral/internal/result"
+	"github.com/poltergeist-astral/poltergeist-astral/internal/rules"
 )
 
 // TemporalFilter represents time-based filtering parameters.
@@ -81,13 +82,13 @@ func (f *TemporalFilter) Apply(res *result.AnalysisResult) *result.AnalysisResul
 	return &filtered
 }
 
-// filterFlagsByTime returns flags that fall within the time range.
-func filterFlagsByTime(flags []result.Flag, startTime, endTime *time.Time) []result.Flag {
+// filterFlagsByTime returns matches that fall within the time range.
+func filterFlagsByTime(flags []rules.Match, startTime, endTime *time.Time) []rules.Match {
 	if startTime == nil && endTime == nil {
 		return flags
 	}
 
-	var filtered []result.Flag
+	var filtered []rules.Match
 	for _, flag := range flags {
 		// Flag.Timestamp in range: [startTime, endTime)
 		if startTime != nil && flag.Timestamp.Before(*startTime) {
@@ -107,11 +108,11 @@ type TemporalBucket struct {
 	StartTime time.Time   `json:"start_time"`
 	EndTime   time.Time   `json:"end_time"`
 	Count     int         `json:"count"`
-	Flags     []result.Flag `json:"flags"`
+	Flags     []rules.Match `json:"flags"`
 }
 
 // BucketByHour groups flags into hourly buckets.
-func BucketByHour(flags []result.Flag, startTime, endTime time.Time) []TemporalBucket {
+func BucketByHour(flags []rules.Match, startTime, endTime time.Time) []TemporalBucket {
 	return bucketFlags(flags, startTime, endTime, 1*time.Hour)
 }
 

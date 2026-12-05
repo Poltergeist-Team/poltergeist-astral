@@ -110,9 +110,9 @@ func (f *SearchFilter) Apply(res *result.AnalysisResult) *result.AnalysisResult 
 	return &filtered
 }
 
-// filterFlags returns only flags matching the filter criteria.
-func filterFlags(flags []result.Flag, f *SearchFilter) []result.Flag {
-	var filtered []result.Flag
+// filterFlags returns only matches matching the filter criteria.
+func filterFlags(flags []rules.Match, f *SearchFilter) []rules.Match {
+	var filtered []rules.Match
 	
 	for _, flag := range flags {
 		// Rule ID filter
@@ -135,7 +135,7 @@ func filterFlags(flags []result.Flag, f *SearchFilter) []result.Flag {
 }
 
 // calculateOverallSeverity determines the highest severity among remaining flags.
-func calculateOverallSeverity(flags []result.Flag) string {
+func calculateOverallSeverity(flags []rules.Match) string {
 	if len(flags) == 0 {
 		return "low"
 	}
@@ -162,7 +162,7 @@ func calculateOverallSeverity(flags []result.Flag) string {
 
 // calculateFilteredScore computes risk score for filtered flags.
 // Score is 0-100 based on flag count, severity distribution, and weights.
-func calculateFilteredScore(flags []result.Flag) int {
+func calculateFilteredScore(flags []rules.Match) int {
 	if len(flags) == 0 {
 		return 0
 	}

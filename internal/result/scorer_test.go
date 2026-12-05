@@ -10,7 +10,7 @@ import (
 // TestCalculateScoreEmpty tests scoring with no findings
 func TestCalculateScoreEmpty(t *testing.T) {
 	scorer := NewRiskScorer()
-	var findings []Match
+	var findings []rules.Match
 
 	score := scorer.CalculateScore(findings)
 
@@ -22,7 +22,7 @@ func TestCalculateScoreEmpty(t *testing.T) {
 // TestCalculateScoreSingleFinding tests scoring with one finding
 func TestCalculateScoreSingleFinding(t *testing.T) {
 	scorer := NewRiskScorer()
-	findings := []Match{
+	findings := []rules.Match{
 		{
 			Rule:     "dusting",
 			Severity: "high",
@@ -39,7 +39,7 @@ func TestCalculateScoreSingleFinding(t *testing.T) {
 // TestCalculateScoreMultipleFindings tests scoring with multiple findings
 func TestCalculateScoreMultipleFindings(t *testing.T) {
 	scorer := NewRiskScorer()
-	findings := []Match{
+	findings := []rules.Match{
 		{Rule: "dusting", Severity: "high"},      // 30
 		{Rule: "payment_burst", Severity: "medium"}, // 15
 		{Rule: "round_trip", Severity: "low"},   // 5
@@ -116,7 +116,7 @@ func TestSetRuleWeight(t *testing.T) {
 	scorer := NewRiskScorer()
 	scorer.SetRuleWeight("custom_rule", 50)
 
-	findings := []Match{
+	findings := []rules.Match{
 		{Rule: "custom_rule", Severity: "low"}, // Should use custom weight (50), not low weight (5)
 	}
 
@@ -129,7 +129,7 @@ func TestSetRuleWeight(t *testing.T) {
 
 // TestBreakdownByRule tests rule-based breakdown
 func TestBreakdownByRule(t *testing.T) {
-	findings := []Match{
+	findings := []rules.Match{
 		{Rule: "dusting", Severity: "high"},      // 30
 		{Rule: "dusting", Severity: "high"},      // 30
 		{Rule: "payment_burst", Severity: "medium"}, // 15
@@ -148,7 +148,7 @@ func TestBreakdownByRule(t *testing.T) {
 
 // TestBreakdownBySeverity tests severity-based breakdown
 func TestBreakdownBySeverity(t *testing.T) {
-	findings := []Match{
+	findings := []rules.Match{
 		{Rule: "dusting", Severity: "high"},        // 30
 		{Rule: "account_fanout", Severity: "high"}, // 30
 		{Rule: "round_trip", Severity: "low"},      // 5
@@ -185,7 +185,7 @@ func TestDefaultWeights(t *testing.T) {
 // TestUnknownSeverity tests handling of unknown severity
 func TestUnknownSeverity(t *testing.T) {
 	scorer := NewRiskScorer()
-	findings := []Match{
+	findings := []rules.Match{
 		{Rule: "test", Severity: "unknown"},
 	}
 
@@ -199,7 +199,7 @@ func TestUnknownSeverity(t *testing.T) {
 // BenchmarkCalculateScore benchmarks scoring
 func BenchmarkCalculateScore(b *testing.B) {
 	scorer := NewRiskScorer()
-	findings := []Match{
+	findings := []rules.Match{
 		{Rule: "dusting", Severity: "high"},
 		{Rule: "payment_burst", Severity: "medium"},
 		{Rule: "round_trip", Severity: "low"},

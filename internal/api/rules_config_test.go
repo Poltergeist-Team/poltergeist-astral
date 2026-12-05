@@ -18,8 +18,8 @@ import (
 )
 
 func setupTestServer(t *testing.T) (*httptest.Server, func()) {
-	cfg := newTestConfig()
-	logger := newTestLogger()
+	cfg := newRulesConfigTestConfig()
+	logger := newRulesConfigTestLogger()
 	server := New(cfg, logger)
 
 	ts := httptest.NewServer(server.srv.Handler)
@@ -36,7 +36,7 @@ func createTestServerWithConfig(cfg *config.Config) *Server {
 	return New(cfg, logger)
 }
 
-func newTestConfig() *config.Config {
+func newRulesConfigTestConfig() *config.Config {
 	return &config.Config{
 		Addr:                "127.0.0.1:0",
 		HorizonTestnetURL:   "https://horizon-testnet.stellar.org",
@@ -49,7 +49,7 @@ func newTestConfig() *config.Config {
 	}
 }
 
-func newTestLogger() *slog.Logger {
+func newRulesConfigTestLogger() *slog.Logger {
 	return slog.New(slog.NewTextHandler(io.Discard, nil))
 }
 
@@ -330,7 +330,7 @@ func TestRulesConfigCacheClear(t *testing.T) {
 }
 
 func TestConfigFromRequest(t *testing.T) {
-	cfg := newTestConfig()
+	cfg := newRulesConfigTestConfig()
 	server := createTestServerWithConfig(cfg)
 
 	current := rules.DefaultConfig()
