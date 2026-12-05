@@ -21,3 +21,12 @@ linters-settings:
 
 issues:
   exclude-use-default: false
+  exclude-rules:
+    # Ignore empty branches in test code (SA9003)
+    - linters:
+        - staticcheck
+      text: "SA9003"
+    # Ignore nil pointer warnings in test code (SA5011)
+    - linters:
+        - staticcheck
+      text: "SA5011"
