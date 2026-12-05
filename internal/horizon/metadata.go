@@ -144,6 +144,7 @@ type MetadataCache struct {
 	ttl   time.Duration
 }
 
+// CachedMetadata holds cached account metadata with fetch timestamp.
 type CachedMetadata struct {
 	Data      *AccountMetadata
 	FetchedAt time.Time

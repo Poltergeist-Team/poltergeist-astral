@@ -50,10 +50,12 @@ type PaymentBurst struct {
 	config Config
 }
 
+// NewPaymentBurst creates a new payment burst detection rule.
 func NewPaymentBurst(cfg Config) *PaymentBurst {
 	return &PaymentBurst{config: cfg}
 }
 
+// ID returns the unique identifier for the payment burst rule.
 func (r *PaymentBurst) ID() string { return "payment_burst" }
 
 // Evaluate evaluates the payment burst rule for the given events.
@@ -196,8 +198,10 @@ func NewAccountFanout(cfg Config) *AccountFanout {
 	return &AccountFanout{config: cfg}
 }
 
+// ID returns the unique identifier for the account fanout rule.
 func (r *AccountFanout) ID() string { return "account_fanout" }
 
+// Evaluate evaluates the account fanout rule for the given events.
 func (r *AccountFanout) Evaluate(events []normalize.Event) []Match {
 	var matches []Match
 
