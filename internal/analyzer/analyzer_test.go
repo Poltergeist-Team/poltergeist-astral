@@ -1,7 +1,6 @@
 package analyzer
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"io"
@@ -11,7 +10,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/poltergeist-astral/poltergeist-astral/internal/config"
 	"github.com/poltergeist-astral/poltergeist-astral/internal/demo"
 	"github.com/poltergeist-astral/poltergeist-astral/internal/horizon"
 	"github.com/poltergeist-astral/poltergeist-astral/internal/rules"

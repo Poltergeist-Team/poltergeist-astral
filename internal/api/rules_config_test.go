@@ -3,7 +3,6 @@ package api
 import (
 	"bytes"
 	"encoding/json"
-	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -45,7 +44,7 @@ func newRulesConfigTestConfig() *config.Config {
 		CacheTTL:            1 * time.Hour,
 		AllowMainnet:        false,
 		RateLimitRPS:        2,
-		MaxOperationsLimit:  200,
+		MaxOps:              1000,
 	}
 }
 
@@ -99,7 +98,14 @@ func TestPutRulesConfigPartial(t *testing.T) {
 		t.Fatalf("failed to marshal request: %v", err)
 	}
 
-	resp, err := http.Put(server.URL+"/rules/config", "application/json", bytes.NewBuffer(body))
+	httpReq, err := http.NewRequest("PUT", server.URL+"/rules/config", bytes.NewBuffer(body))
+	if err != nil {
+		t.Fatalf("failed to create request: %v", err)
+	}
+	httpReq.Header.Set("Content-Type", "application/json")
+
+	client := &http.Client{}
+	resp, err := client.Do(httpReq)
 	if err != nil {
 		t.Fatalf("PUT /rules/config failed: %v", err)
 	}
@@ -151,7 +157,14 @@ func TestPutRulesConfigFull(t *testing.T) {
 		t.Fatalf("failed to marshal request: %v", err)
 	}
 
-	resp, err := http.Put(server.URL+"/rules/config", "application/json", bytes.NewBuffer(body))
+	httpReq, err := http.NewRequest("PUT", server.URL+"/rules/config", bytes.NewBuffer(body))
+	if err != nil {
+		t.Fatalf("failed to create request: %v", err)
+	}
+	httpReq.Header.Set("Content-Type", "application/json")
+
+	client := &http.Client{}
+	resp, err := client.Do(httpReq)
 	if err != nil {
 		t.Fatalf("PUT /rules/config failed: %v", err)
 	}
@@ -243,7 +256,14 @@ func TestPutRulesConfigInvalid(t *testing.T) {
 				t.Fatalf("failed to marshal request: %v", err)
 			}
 
-			resp, err := http.Put(server.URL+"/rules/config", "application/json", bytes.NewBuffer(body))
+			httpReq, err := http.NewRequest("PUT", server.URL+"/rules/config", bytes.NewBuffer(body))
+			if err != nil {
+				t.Fatalf("failed to create request: %v", err)
+			}
+			httpReq.Header.Set("Content-Type", "application/json")
+
+			client := &http.Client{}
+			resp, err := client.Do(httpReq)
 			if err != nil {
 				t.Fatalf("PUT /rules/config failed: %v", err)
 			}
@@ -274,14 +294,21 @@ func TestPutRulesConfigInvalidJSON(t *testing.T) {
 	server, cleanup := setupTestServer(t)
 	defer cleanup()
 
-	resp, err := http.Put(server.URL+"/rules/config", "application/json", bytes.NewBufferString("invalid json"))
+	resp, err := http.NewRequest("PUT", server.URL+"/rules/config", bytes.NewBufferString("invalid json"))
+	if err != nil {
+		t.Fatalf("failed to create request: %v", err)
+	}
+	resp.Header.Set("Content-Type", "application/json")
+
+	client := &http.Client{}
+	httpResp, err := client.Do(resp)
 	if err != nil {
 		t.Fatalf("PUT /rules/config failed: %v", err)
 	}
-	defer resp.Body.Close()
+	defer httpResp.Body.Close()
 
-	if resp.StatusCode != http.StatusBadRequest {
-		t.Errorf("expected status %d, got %d", http.StatusBadRequest, resp.StatusCode)
+	if httpResp.StatusCode != http.StatusBadRequest {
+		t.Errorf("expected status %d, got %d", http.StatusBadRequest, httpResp.StatusCode)
 	}
 }
 

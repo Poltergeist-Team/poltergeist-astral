@@ -4,7 +4,7 @@ FROM golang:1.23-alpine AS builder
 WORKDIR /build
 
 # Install build dependencies
-RUN apk add --no-cache ca-certificates tzdata
+RUN apk add --no-cache ca-certificates tzdata git
 
 # Copy go mod files
 COPY go.* ./

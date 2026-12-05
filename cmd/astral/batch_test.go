@@ -9,12 +9,10 @@ import (
 
 	"github.com/poltergeist-astral/poltergeist-astral/internal/analyzer"
 	"github.com/poltergeist-astral/poltergeist-astral/internal/horizon"
-	"github.com/poltergeist-astral/poltergeist-astral/internal/result"
 	"github.com/poltergeist-astral/poltergeist-astral/internal/rules"
 )
 
 func newTestAnalyzer() *analyzer.Analyzer {
-	logger := slog.New(slog.NewJSONHandler(os.Stderr, nil))
 	horizonClient := horizon.NewClient(
 		"https://horizon-testnet.stellar.org",
 		"https://horizon.stellar.org",

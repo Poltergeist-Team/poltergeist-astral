@@ -8,7 +8,6 @@ import (
 	"log/slog"
 	"os"
 	"text/tabwriter"
-	"time"
 
 	"github.com/poltergeist-astral/poltergeist-astral/internal/analyzer"
 	"github.com/poltergeist-astral/poltergeist-astral/internal/api"
@@ -169,28 +168,27 @@ func printSummary(res interface{}) {
 	fmt.Fprintf(w, "Network:\t%s\n", result.Source.Network)
 	fmt.Fprintf(w, "Operations Scanned:\t%d\n", result.Source.ScannedOperations)
 
-	if !result.Source.ScannedTimeRange.From.IsZero() {
-		fmt.Fprintf(w, "Time Range:\t%s to %s\n",
-			result.Source.ScannedTimeRange.From.Format("2006-01-02 15:04:05 UTC"),
-			result.Source.ScannedTimeRange.To.Format("2006-01-02 15:04:05 UTC"),
-		)
-	}
-
 	// Summary
 	fmt.Fprintf(w, "\nFINDINGS SUMMARY\n")
 	fmt.Fprintf(w, "================\n")
-	fmt.Fprintf(w, "Total Findings:\t%d\n", result.Summary.TotalFindingsCount)
-	fmt.Fprintf(w, "High Severity:\t%d\n", result.Summary.FindingsBySeverity["high"])
-	fmt.Fprintf(w, "Medium Severity:\t%d\n", result.Summary.FindingsBySeverity["medium"])
-	fmt.Fprintf(w, "Low Severity:\t%d\n", result.Summary.FindingsBySeverity["low"])
+	fmt.Fprintf(w, "Total Findings:\t%d\n", len(result.Findings))
+	fmt.Fprintf(w, "Flagged Events:\t%d\n", result.Summary.FlaggedEvents)
+	fmt.Fprintf(w, "High Severity:\t%d\n", result.Summary.Severity.High)
+	fmt.Fprintf(w, "Medium Severity:\t%d\n", result.Summary.Severity.Medium)
+	fmt.Fprintf(w, "Low Severity:\t%d\n", result.Summary.Severity.Low)
 
-	// Findings by type
-	if len(result.Summary.FindingsByType) > 0 {
-		fmt.Fprintf(w, "\nFINDINGS BY TYPE\n")
+	// Findings by rule
+	findingsByRule := make(map[string]int)
+	for _, finding := range result.Findings {
+		findingsByRule[finding.Rule]++
+	}
+
+	if len(findingsByRule) > 0 {
+		fmt.Fprintf(w, "\nFINDINGS BY RULE\n")
 		fmt.Fprintf(w, "================\n")
-		for findType, count := range result.Summary.FindingsByType {
+		for rule, count := range findingsByRule {
 			if count > 0 {
-				fmt.Fprintf(w, "%s:\t%d\n", findType, count)
+				fmt.Fprintf(w, "%s:\t%d\n", rule, count)
 			}
 		}
 	}
@@ -203,7 +201,7 @@ func printSummary(res interface{}) {
 			if i >= 5 { // Show top 5
 				break
 			}
-			fmt.Fprintf(w, "\n%d. %s [%s]\n", i+1, finding.Type, finding.Severity)
+			fmt.Fprintf(w, "\n%d. %s [%s]\n", i+1, finding.Rule, finding.Severity)
 			fmt.Fprintf(w, "   %s\n", finding.Narrative)
 		}
 	} else {

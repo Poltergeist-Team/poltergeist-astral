@@ -210,13 +210,17 @@ func analyzeSingleBatch(logger *slog.Logger, a *analyzer.Analyzer, network, acco
 	}
 
 	result.Status = "success"
-	result.Risk = analysisResult.Risk
+	// Calculate risk score based on number of findings (simple approach: 10 points per finding, capped at 100)
+	result.Risk = len(analysisResult.Findings) * 10
+	if result.Risk > 100 {
+		result.Risk = 100
+	}
 	result.Findings = len(analysisResult.Findings)
 	result.Duration = time.Since(start).Seconds() * 1000
 
 	logger.Info("analysis complete",
 		"account", account,
-		"risk", analysisResult.Risk,
+		"risk", result.Risk,
 		"findings", len(analysisResult.Findings),
 		"duration_ms", result.Duration,
 	)
